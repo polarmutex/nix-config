@@ -45,9 +45,9 @@
     services.restic.backups = {
       # Synology: SFTP enabled in DSM, user `restic`, shared folder `backups`.
       nas = backup "sftp:restic@nas.taile84901.ts.net:/backups/greyhavens" "*-*-* 02:00:00";
-      # macOS Remote Login enabled for the user below. Fails (and retries the
-      # next night) whenever the laptop is asleep or off the tailnet.
-      macbook = backup "sftp:brian@macbook-air.taile84901.ts.net:Backups/greyhavens" "*-*-* 03:00:00";
+      # macOS Remote Login enabled for the user below. Midday, when the laptop
+      # is likely awake; retries hourly otherwise (see below).
+      macbook = backup "sftp:brian@macbook-air.taile84901.ts.net:Backups/greyhavens" "*-*-* 12:00:00 US/Eastern";
     };
 
     # The MacBook is usually asleep at 03:00, so keep retrying hourly until it's
