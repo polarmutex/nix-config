@@ -54,7 +54,7 @@
       };
 
       systemd.services.obsidian-ideaverse-sync-shutdown = {
-        wantedBy = ["multi-user.target"];
+        wantedBy = ["default.target"];
         after = ["network-online.target"];
         path = commonPath;
         serviceConfig = {
