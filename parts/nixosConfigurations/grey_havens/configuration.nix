@@ -117,9 +117,10 @@ in {
         (writeShellScriptBin "wake-polarbear" ''
           ${lib.getExe wakeonlan} -i 10.10.10.255 e8:62:be:ee:3e:aa
         '')
-        # polarbear only lets this key run `systemctl suspend`.
+        # polarbear only lets this key run `systemctl suspend`. User and key are
+        # explicit so it also works when run as root (doas/sudo).
         (writeShellScriptBin "sleep-polarbear" ''
-          ssh polarbear.taile84901.ts.net
+          ssh -i /home/polar/.ssh/id_ed25519 -o IdentitiesOnly=yes polar@polarbear.taile84901.ts.net
         '')
 
         # One-time PG14 -> PG16 migration (umami, litellm) before enabling
