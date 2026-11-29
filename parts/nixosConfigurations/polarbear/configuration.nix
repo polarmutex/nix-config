@@ -140,6 +140,7 @@ in {
     # polkit lets polar suspend from a non-local (SSH) session.
     users.users.polar.openssh.authorizedKeys.keys = [
       ''command="systemctl suspend",restrict ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAaJ66ZeIDx7qUtj5dT6GhwSDyw+qoXv/vruQnJ/Lx+u greyhavens''
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJ6Rnxl/kRa8i/Ekbu80BhJjursrirI9ak+Eidjw4aF5 herdr-mobile"
     ];
     security.polkit.extraConfig = ''
       polkit.addRule(function(action, subject) {
