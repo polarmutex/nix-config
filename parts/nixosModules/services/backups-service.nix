@@ -50,6 +50,17 @@
       macbook = backup "sftp:brian@macbook-air.taile84901.ts.net:Backups/greyhavens" "*-*-* 03:00:00";
     };
 
+    # The MacBook is usually asleep at 03:00, so keep retrying hourly until it's
+    # back on the tailnet. While the unit waits to restart, the timer's next
+    # firing is a no-op, so runs never overlap.
+    systemd.services.restic-backups-macbook = {
+      serviceConfig = {
+        Restart = "on-failure";
+        RestartSec = "1h";
+      };
+      unitConfig.StartLimitIntervalSec = 0;
+    };
+
     programs.ssh.knownHosts.nas = {
       hostNames = ["nas.taile84901.ts.net"];
       publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHuRo5T3s33WLFtmYhZ47R35ZJoaFgYxrzCaDb7dhkua";
