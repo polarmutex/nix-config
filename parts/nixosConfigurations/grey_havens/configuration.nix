@@ -319,6 +319,34 @@ in {
       "--https=443 http://${config.services.bifrost.host}:${toString config.services.bifrost.port}"
     ];
 
+    # Homepage (svc:home, https://home.taile84901.ts.net) is a tailnet-only
+    # dashboard linking the services above. Needs svc:home defined/approved in
+    # the Tailscale admin console.
+    services.homepage-dashboard = {
+      enable = true;
+      allowedHosts = "home.taile84901.ts.net,127.0.0.1:${toString config.services.homepage-dashboard.listenPort}";
+      settings.title = "greyhavens";
+      services = [
+        {
+          "Tailnet" = [
+            {"Forgejo" = {href = "https://git.taile84901.ts.net";};}
+            {"Miniflux" = {href = "https://rss.taile84901.ts.net";};}
+            {"SparkyFitness" = {href = "https://fitness.taile84901.ts.net";};}
+            {"Bifrost" = {href = "https://litellm.taile84901.ts.net";};}
+          ];
+        }
+        {
+          "Public" = [
+            {"polarmutex.dev" = {href = "https://polarmutex.dev";};}
+            {"Umami" = {href = "https://umami.polarmutex.dev";};}
+          ];
+        }
+      ];
+    };
+    systemd.services.homepage-tailscale-serve = tailscaleServe "svc:home" [
+      "--https=443 http://127.0.0.1:${toString config.services.homepage-dashboard.listenPort}"
+    ];
+
     # The website lists blog posts via the GitHub API; unauthenticated that's
     # 60 requests/hour per IP, so hand it GH_TOKEN.
     sops.templates."polarmutex-website.env".content = "GH_TOKEN=${config.sops.placeholder.githubAuth}";
