@@ -1,10 +1,10 @@
-# Start/stop the headless Obsidian on polarvortex. It is not started at boot
+# Start/stop the headless Obsidian on greyhavens. It is not started at boot
 # because two Obsidians writing the same Syncthing vault cause sync conflicts.
-# From any other host, the command is forwarded to polarvortex over ssh.
+# From any other host, the command is forwarded to greyhavens over ssh.
 set -eu
 
-if [ "$(hostname)" != polarvortex ]; then
-  exec ssh -t polarvortex "./obsidian-headless $*"
+if [ "$(hostname)" != greyhavens ]; then
+  exec ssh -t greyhavens "./obsidian-headless $*"
 fi
 
 unit=obsidian-xvfb.service

@@ -135,13 +135,13 @@ in {
       cert = "${./syncthing-cert.pem}";
       key = config.sops.secrets.syncthingKey.path;
       settings = {
-        devices.polarvortex = {
+        devices.greyhavens = {
           id = "2ZSMAQT-VHULN5Y-3Y5JSXX-N2EY5C4-ZGG7RPR-5QHDMUO-XV56GON-TSV55AZ";
-          addresses = ["tcp://100.98.53.125:22000"];
+          addresses = ["tcp://100.71.153.47:22000"];
         };
         folders."ideaverse-v2" = {
           path = "/home/polar/repos/personal/ideaverse";
-          devices = ["polarvortex"];
+          devices = ["greyhavens"];
         };
       };
     };
@@ -239,7 +239,7 @@ in {
         file.home = {
           ".gitconfig".source = pkgs.git-polar.gitconfig;
           # Keep syncthing out of the vault's .git directory so it doesn't
-          # race with polarvortex's git-based backup sync.
+          # race with greyhavens's git-based backup sync.
           "repos/personal/ideaverse/.stignore".source = pkgs.writeText "ideaverse-stignore" "/.git\n/.obsidian/workspace*.json\n(?d).DS_Store\n";
           "obsidian-headless".source = pkgs.writeShellScript "obsidian-headless" (builtins.readFile ../obsidian-headless.sh);
         };

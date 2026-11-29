@@ -53,17 +53,14 @@ in {
       self.nixosModules.litellm-service
       self.nixosModules.miniflux-service
       # self.nixosModules.paperclip-service
-      self.nixosModules.obsidian-xvfb-service
       self.nixosModules.security-monitoring
       self.nixosModules.sparkyfitness-service
       self.nixosModules.tailscale
-      self.nixosModules.syncthing
       self.nixosModules.umami-service
       self.nixosModules.rex
       # apps
       self.nixosModules.claude
       self.nixosModules.claude-desktop
-      flakeCfg.flake.wrappers.claude-code-daily-log.install
     ];
 
     # Disable documentation building to avoid missing path errors during remote builds
@@ -281,43 +278,10 @@ in {
         schedule = "daily"; # Run daily at midnight
       };
 
-      obsidian-xvfb = {
-        enable = true;
-        user = "polar";
-        vaultPath = "/home/polar/repos/personal/ideaverse";
-      };
-
       tailscale.authKeyFile = config.sops.secrets.tailscaleAuthKey.path;
-
-      syncthing = {
-        cert = "${./syncthing-cert.pem}";
-        key = config.sops.secrets.syncthingKey.path;
-        settings = {
-          devices.polarbear = {
-            id = "ZYBIR74-3JRXYIG-AYP5PXI-QJCZB24-JEHVBHX-2VPKP5K-W47APVE-3LPM3AR";
-            addresses = ["tcp://100.92.134.110:22000"];
-          };
-          devices.ipad-pro = {
-            id = "X4X2KYD-63BXDR6-HQFRU4N-M3SMBFL-YFZV4PT-7UWQK2P-NRHEA4I-U7NCRQJ";
-            addresses = ["tcp://100.117.52.50:22000"];
-          };
-          devices.iphone = {
-            id = "QCFV4Z5-CUMSDJ7-PT6UYXT-WAGROMX-XVLNPQV-32T3TIS-5QZCT3M-OJHGEQ6";
-            addresses = ["tcp://100.80.172.117:22000"];
-          };
-          folders."ideaverse-v2" = {
-            path = "/home/polar/repos/personal/ideaverse";
-            devices = ["polarbear" "ipad-pro" "iphone"];
-          };
-        };
-      };
     };
 
     wrappers = {
-      claude-code-daily-log = {
-        enable = true;
-      };
-
       claude-code-polar = {
         enable = true;
       };
@@ -392,20 +356,8 @@ in {
           mode = "0400";
           owner = "root";
         };
-        healthImportToken = {
-          mode = "0400";
-          owner = "polar";
-        };
-        syncthingKey = {
-          mode = "0400";
-          owner = "polar";
-        };
       };
     };
-
-    # Headless Obsidian is started on demand (~/obsidian-headless start): running it
-    # alongside the desktop Obsidian on polarbear causes Syncthing conflicts.
-    systemd.services.obsidian-xvfb.wantedBy = lib.mkForce [];
 
     # hermes now runs as polar directly (see services.hermes-agent.user above),
     # so it needs no cross-user ACL grant to reach the ideaverse vault or its
@@ -480,44 +432,13 @@ in {
       initialHashedPassword = "$6$p/7P2dlx4xBEV72W$Ooep2JnmTJhTnexObNtAt3CNqRIhqgA2cD4bZtWMXOYAP.yBig8XToII0Fxy2Kc/Q12gep7Uqfsq6wIxRv7f21";
       maid = {
         imports = [
-          flakeCfg.flake.maidModules.ideaverse-sync
           # flakeCfg.flake.maidModules.claude-desktop-xvfb
-          flakeCfg.flake.maidModules.claude-dailylog
-          flakeCfg.flake.maidModules.health-import-listener
-          flakeCfg.flake.maidModules.pi
           flakeCfg.flake.maidModules.zsh
         ];
-
-        pi.settings.skills = ["/home/polar/repos/personal/ideaverse/aios/skills"];
-
-        file.home = {
-          # Keep syncthing out of the vault's .git directory so it doesn't
-          # race with this host's git-based backup sync.
-          "repos/personal/ideaverse/.stignore".source = pkgs.writeText "ideaverse-stignore" "/.git\n/.obsidian/workspace*.json\n(?d).DS_Store\n";
-          "obsidian-headless".source = pkgs.writeShellScript "obsidian-headless" (builtins.readFile ../obsidian-headless.sh);
-        };
-
-        claude-dailylog = {
-          claudePackage = config.wrappers.claude-code-daily-log.wrapper;
-          claudeBinName = "claude-daily-log";
-          herdrPackage = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.herdr;
-          # morgenApiTokenPath = config.sops.secrets.morgenApiToken.path;
-          # claudeArgs = ["--dangerously-skip-permissions"];
-        };
 
         # claude-desktop-xvfb = {
         #   claudeDesktopPackage = inputs.claude-desktop.packages.${pkgs.stdenv.hostPlatform.system}.default;
         # };
-
-        health-import-listener = {
-          importDir = "/home/polar/repos/personal/ideaverse/+/health auto export";
-          tokenFile = config.sops.secrets.healthImportToken.path;
-        };
-
-        ideaverse-sync = {
-          repoPath = "/home/polar/repos/personal/ideaverse";
-          platform = "polarvortex";
-        };
 
         systemd = {
           services = {
