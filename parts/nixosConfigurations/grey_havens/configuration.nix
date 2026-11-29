@@ -120,7 +120,7 @@ in {
         # polarbear only lets this key run `systemctl suspend`. User and key are
         # explicit so it also works when run as root (doas/sudo).
         (writeShellScriptBin "sleep-polarbear" ''
-          ssh -i /home/polar/.ssh/id_ed25519 -o IdentitiesOnly=yes polar@polarbear.taile84901.ts.net
+          ssh -T -i /home/polar/.ssh/id_ed25519 -o IdentitiesOnly=yes polar@polarbear.taile84901.ts.net
         '')
 
         # One-time PG14 -> PG16 migration (umami, litellm) before enabling
