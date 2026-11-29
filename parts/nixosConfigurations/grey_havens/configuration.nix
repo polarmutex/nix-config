@@ -69,9 +69,9 @@ in {
       self.nixosModules.website
       self.nixosModules.blog-service
       # self.nixosModules.fava-service
+      self.nixosModules.bifrost-service
       self.nixosModules.forgejo-service
       # self.nixosModules.hermes-agent-service
-      self.nixosModules.litellm-service
       self.nixosModules.miniflux-service
       # self.nixosModules.paperclip-service
       self.nixosModules.obsidian-xvfb-service
@@ -196,11 +196,7 @@ in {
       # sops.secrets.example-key = {};
       # sops.secrets."myservice/my_subdir/my_secret" = {};
       secrets = {
-        liteLLMAppSecret = {
-          mode = "444";
-          group = "wheel";
-          owner = "litellm";
-        };
+        bifrostEnv = {}; # BIFROST_SETUP_TOKEN
         umamiAppSecret = {
           mode = "444";
           group = "wheel";
@@ -305,14 +301,22 @@ in {
       "--https=443 http://127.0.0.1:3011"
     ];
 
-    # Miniflux (svc:rss) and LiteLLM (svc:litellm) are tailnet-only too, served
+    # Miniflux (svc:rss) and Bifrost (svc:litellm) are tailnet-only too, served
     # straight from their loopback/host listeners without nginx.
     services.miniflux.config.BASE_URL = "https://rss.taile84901.ts.net/";
     systemd.services.miniflux-tailscale-serve = tailscaleServe "svc:rss" [
       "--https=443 http://${config.services.miniflux.config.LISTEN_ADDR}"
     ];
-    systemd.services.litellm-tailscale-serve = tailscaleServe "svc:litellm" [
-      "--https=443 http://127.0.0.1:4000"
+    services.bifrost.environmentFile = config.sops.secrets.bifrostEnv.path;
+    # Setting `client` in config.json makes the file win over UI edits to client
+    # settings whenever this section changes.
+    services.bifrost.settings.client = {
+      allowed_origins = ["https://litellm.taile84901.ts.net"];
+      # Dashboard auth doesn't cover /v1; require a virtual key there.
+      enforce_auth_on_inference = true;
+    };
+    systemd.services.bifrost-tailscale-serve = tailscaleServe "svc:litellm" [
+      "--https=443 http://${config.services.bifrost.host}:${toString config.services.bifrost.port}"
     ];
 
     # The website lists blog posts via the GitHub API; unauthenticated that's
