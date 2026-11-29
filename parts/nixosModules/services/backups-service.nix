@@ -47,12 +47,16 @@
       nas = backup "sftp:restic@nas.taile84901.ts.net:/backups/greyhavens" "*-*-* 02:00:00";
       # macOS Remote Login enabled for the user below. Fails (and retries the
       # next night) whenever the laptop is asleep or off the tailnet.
-      macbook = backup "sftp:polar@macbook.taile84901.ts.net:Backups/greyhavens" "*-*-* 03:00:00";
+      macbook = backup "sftp:brian@macbook-air.taile84901.ts.net:Backups/greyhavens" "*-*-* 03:00:00";
     };
 
     programs.ssh.knownHosts.nas = {
       hostNames = ["nas.taile84901.ts.net"];
       publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHuRo5T3s33WLFtmYhZ47R35ZJoaFgYxrzCaDb7dhkua";
+    };
+    programs.ssh.knownHosts.macbook-air = {
+      hostNames = ["macbook-air.taile84901.ts.net"];
+      publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOPHRGNuFeuzPCV/+uKiDQbR+a/I36o4hkUju459C0q4";
     };
 
     sops.secrets = {
