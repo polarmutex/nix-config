@@ -131,6 +131,11 @@ in {
 
     services.tailscale.authKeyFile = config.sops.secrets.tailscaleAuthKey.path;
 
+    # Wake-on-WLAN: let a magic packet (greyhavens' wake-polarbear) wake this
+    # host from suspend. Only works from suspend, not poweroff; the Wi-Fi card
+    # is unpowered then. 8 = NM_SETTING_WIRELESS_WAKE_ON_WLAN_MAGIC.
+    networking.networkmanager.settings.connection."wifi.wake-on-wlan" = 8;
+
     services.syncthing = {
       cert = "${./syncthing-cert.pem}";
       key = config.sops.secrets.syncthingKey.path;
