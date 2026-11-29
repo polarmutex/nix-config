@@ -66,8 +66,8 @@ in {
       # self.nixosModules.kernel-hardening
       # self.nixosModules.server
       # services
-      # self.nixosModules.website
-      # self.nixosModules.blog-service
+      self.nixosModules.website
+      self.nixosModules.blog-service
       # self.nixosModules.fava-service
       self.nixosModules.forgejo-service
       # self.nixosModules.hermes-agent-service
@@ -81,7 +81,7 @@ in {
       self.nixosModules.sparkyfitness-service
       self.nixosModules.tailscale
       self.nixosModules.syncthing
-      # self.nixosModules.umami-service
+      self.nixosModules.umami-service
       # self.nixosModules.rex
       # apps
       # self.nixosModules.claude
@@ -201,11 +201,12 @@ in {
           group = "wheel";
           owner = "litellm";
         };
-        # umamiAppSecret = {
-        #   mode = "444";
-        #   group = "wheel";
-        #   owner = "root";
-        # };
+        umamiAppSecret = {
+          mode = "444";
+          group = "wheel";
+          owner = "root";
+        };
+        cloudflaredTunnelCredentials = {};
         # openWebUiAppSecret = {
         #   mode = "444";
         #   group = "wheel";
@@ -223,10 +224,10 @@ in {
         #   mode = "0400";
         #   owner = "nginx";
         # };
-        # githubAuth = {
-        #   mode = "0400";
-        #   owner = "root";
-        # };
+        githubAuth = {
+          mode = "0400";
+          owner = "root";
+        };
 
         # telegramBotToken = {
         #   mode = "0400";
@@ -313,6 +314,28 @@ in {
     systemd.services.litellm-tailscale-serve = tailscaleServe "svc:litellm" [
       "--https=443 http://127.0.0.1:4000"
     ];
+
+    # The website lists blog posts via the GitHub API; unauthenticated that's
+    # 60 requests/hour per IP, so hand it GH_TOKEN.
+    sops.templates."polarmutex-website.env".content = "GH_TOKEN=${config.sops.placeholder.githubAuth}";
+    systemd.services.polarmutex-website.serviceConfig.EnvironmentFile = config.sops.templates."polarmutex-website.env".path;
+
+    # The public site and umami (whose tracker script visitors' browsers load)
+    # go out through a Cloudflare Tunnel: outbound-only, no open ports or ACME.
+    # The tunnel was created with `cloudflared tunnel create polarmutex`; its
+    # credentials JSON is the cloudflaredTunnelCredentials secret, and each
+    # hostname is routed to it with `cloudflared tunnel route dns`.
+    services.cloudflared = {
+      enable = true;
+      tunnels."2d3f28f9-8e85-4855-93db-297a68da82e3" = {
+        credentialsFile = config.sops.secrets.cloudflaredTunnelCredentials.path;
+        ingress = {
+          "polarmutex.dev" = "http://127.0.0.1:${toString config.services.polarmutex-website.settings.PORT}";
+          "umami.polarmutex.dev" = "http://127.0.0.1:${toString config.services.umami.settings.PORT}";
+        };
+        default = "http_status:404";
+      };
+    };
 
     # pg-migrate pulls from polarvortex over tailscale.
     # TODO: greyhavens' polar key was hand-added to polarvortex's

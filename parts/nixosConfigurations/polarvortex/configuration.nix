@@ -45,15 +45,12 @@ in {
       self.nixosModules.kernel-hardening
       self.nixosModules.server
       # services
-      self.nixosModules.website
-      self.nixosModules.blog-service
       self.nixosModules.fava-service
       # self.nixosModules.hermes-agent-service
       self.nixosModules.postgresql-service
       # self.nixosModules.paperclip-service
       self.nixosModules.security-monitoring
       self.nixosModules.tailscale
-      self.nixosModules.umami-service
       self.nixosModules.rex
       # apps
       self.nixosModules.claude
@@ -261,11 +258,6 @@ in {
       # sops.secrets.example-key = {};
       # sops.secrets."myservice/my_subdir/my_secret" = {};
       secrets = {
-        umamiAppSecret = {
-          mode = "444";
-          group = "wheel";
-          owner = "root";
-        };
         # openWebUiAppSecret = {
         #   mode = "444";
         #   group = "wheel";

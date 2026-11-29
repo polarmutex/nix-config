@@ -5,7 +5,6 @@
     ...
   }: let
     # inherit (config.virtualisation.oci-containers) backend;
-    inherit (config.networking) domain;
 
     port = 3000;
   in {
@@ -68,21 +67,6 @@
     #
     # # systemd.services."${backend}-umami-db".preStart = "${backend} network create -d bridge umami_network || true";
     #
-    services.nginx = {
-      virtualHosts = {
-        "umami.${domain}" = {
-          forceSSL = true;
-          enableACME = true;
-          extraConfig = ''
-            access_log /var/log/nginx/umami.access.log;
-          '';
-
-          locations."/" = {
-            proxyPass = "http://127.0.0.1:${toString port}";
-          };
-        };
-      };
-    };
     #
     # #services.backups.scripts.umami = ''
     # #  ${backend} exec -i umami-db pg_dump -U umami --no-owner umami | gzip -9 > dump.sql.gz
