@@ -1,7 +1,6 @@
 {inputs, ...}: {
   flake.nixosModules.sparkyfitness-service = {
     config,
-    pkgs,
     ...
   }: let
     inherit (config.networking) domain;
@@ -22,9 +21,9 @@
       enable = true;
       frontendUrl = "https://${host}";
       environmentFile = config.sops.secrets.sparkyfitnessEnv.path;
-      # Upstream sets services.postgresql.package from this, so it pins the
-      # host-wide postgres (needs >= 15).
-      database.package = pkgs.postgresql_16;
+      # Upstream sets services.postgresql.package from this; follow the host's
+      # shared postgres (needs >= 15) so they never disagree.
+      database.package = config.services.postgresql-service.package;
       nginx.virtualHost = host;
     };
 

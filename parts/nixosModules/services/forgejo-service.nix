@@ -7,7 +7,6 @@
   }: let
     inherit (config.networking) domain;
     cfg = config.services.forgejo;
-    srv = cfg.settings.server;
     woodpecker-server = "ci.${domain}";
     # theme = pkgs.fetchurl {
     #   url = "https://github.com/lutinglt/gitea-github-theme/releases/download/v1.23.3-20250211-1920/theme-github.css";
@@ -32,23 +31,7 @@
     #  "d ${config.services.gitea.dump.backupDir} 750 git gitea - -"
     #];
 
-    services.nginx = {
-      virtualHosts = {
-        ${cfg.settings.server.DOMAIN} = {
-          extraConfig = ''
-            client_max_body_size 512M;
-          '';
-          forceSSL = true;
-          http3 = true;
-          http3_hq = true;
-          kTLS = true;
-          # quic = true;
-          enableACME = true;
-          locations."/".proxyPass = "http://localhost:${toString srv.HTTP_PORT}";
-        };
-      };
-    };
-
+    # How forgejo is reached (DOMAIN, ROOT_URL, SSH_DOMAIN, proxy) is per host.
     services = {
       forgejo = {
         enable = true;
@@ -72,10 +55,7 @@
             SHOW_FOOTER_VERSION = true;
           };
           server = {
-            DOMAIN = "git.${domain}";
             HTTP_PORT = 3050;
-            ROOT_URL = "https://${srv.DOMAIN}/";
-            SSH_DOMAIN = "git.${domain}";
             SSH_PORT = 22;
           };
           service.DISABLE_REGISTRATION = true;

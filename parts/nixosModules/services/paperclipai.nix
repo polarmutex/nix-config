@@ -105,7 +105,6 @@
 
       services.postgresql = {
         enable = true;
-        package = pkgs.postgresql_16; # PostgreSQL 16+ required for NULLS NOT DISTINCT
 
         ensureDatabases = ["paperclip"];
         ensureUsers = [

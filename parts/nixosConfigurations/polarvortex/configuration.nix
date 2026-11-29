@@ -48,10 +48,10 @@ in {
       self.nixosModules.website
       self.nixosModules.blog-service
       self.nixosModules.fava-service
-      self.nixosModules.forgejo-service
       # self.nixosModules.hermes-agent-service
       self.nixosModules.litellm-service
       self.nixosModules.miniflux-service
+      self.nixosModules.postgresql-service
       # self.nixosModules.paperclip-service
       self.nixosModules.security-monitoring
       self.nixosModules.sparkyfitness-service
@@ -72,14 +72,6 @@ in {
 
       # variables.HERMES_HOME = "/var/lib/hermes/.hermes";
       # variables.HERMES_MANAGED = "NixOS";
-
-      # Custom Forgejo fail2ban filter
-      etc."fail2ban/filter.d/forgejo-auth.conf".text = ''
-        [Definition]
-        failregex = ^.*Failed authentication attempt.*from <HOST>.*$
-                    ^.*invalid credentials.*remote_addr=<HOST>.*$
-        ignoreregex =
-      '';
 
       extraInit = ''
         if [ -r ${config.sops.secrets.morgenApiToken.path} ]; then
@@ -104,28 +96,6 @@ in {
         inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.herdr
         inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.herdr-core
         inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.codex
-        # One-time PG14 -> PG16 migration (umami, litellm) before enabling
-        # sparkyfitness-service. Remove once the upgrade is done.
-        # (let
-        #   newPostgres = pkgs.postgresql_16;
-        #   cfg = config.services.postgresql;
-        #   runuser = "${pkgs.util-linux}/bin/runuser -u postgres --";
-        # in
-        #   pkgs.writeShellScriptBin "upgrade-pg-cluster" ''
-        #     set -eux
-        #     systemctl stop postgresql
-        #     export NEWDATA="/var/lib/postgresql/${newPostgres.psqlSchema}"
-        #     export NEWBIN="${newPostgres}/bin"
-        #     export OLDDATA="${cfg.dataDir}"
-        #     export OLDBIN="${cfg.finalPackage}/bin"
-        #     install -d -m 0700 -o postgres -g postgres "$NEWDATA"
-        #     cd "$NEWDATA"
-        #     ${runuser} "$NEWBIN/initdb" -D "$NEWDATA" ${lib.escapeShellArgs cfg.initdbArgs}
-        #     ${runuser} "$NEWBIN/pg_upgrade" \
-        #       --old-datadir "$OLDDATA" --new-datadir "$NEWDATA" \
-        #       --old-bindir "$OLDBIN" --new-bindir "$NEWBIN" \
-        #       "$@"
-        #   '')
       ];
     };
 
@@ -195,21 +165,11 @@ in {
               maxretry = 10;
             };
           };
-
-          # Forgejo authentication protection
-          forgejo-auth = {
-            settings = {
-              enabled = true;
-              port = "http,https";
-              filter = "forgejo-auth";
-              logpath = "/var/lib/forgejo/log/forgejo.log";
-              maxretry = 5;
-              findtime = 600;
-              bantime = 3600;
-            };
-          };
         };
       };
+
+      # Live cluster is /var/lib/postgresql/16; move to 17 with upgradeTo first.
+      postgresql-service.package = pkgs.postgresql_16;
 
       fava = {
         enable = false;

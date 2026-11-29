@@ -48,12 +48,14 @@ in {
       # self.nixosModules.website
       # self.nixosModules.blog-service
       # self.nixosModules.fava-service
-      # self.nixosModules.forgejo-service
+      self.nixosModules.forgejo-service
       # self.nixosModules.hermes-agent-service
       # self.nixosModules.litellm-service
       # self.nixosModules.miniflux-service
       # self.nixosModules.paperclip-service
       self.nixosModules.obsidian-xvfb-service
+      self.nixosModules.pg-migrate
+      self.nixosModules.postgresql-service
       # self.nixosModules.security-monitoring
       # self.nixosModules.sparkyfitness-service
       self.nixosModules.tailscale
@@ -83,6 +85,7 @@ in {
         neovim
         git-polar
         htop
+        lazygit
         inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.herdr
         inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.herdr-core
         unstable.dix
@@ -234,6 +237,53 @@ in {
     # Headless Obsidian is started on demand (~/obsidian-headless start): running it
     # alongside the desktop Obsidian on polarbear causes Syncthing conflicts.
     systemd.services.obsidian-xvfb.wantedBy = lib.mkForce [];
+
+    # Forgejo is tailnet-only, published as the Tailscale Service svc:git
+    # (https://git.taile84901.ts.net). Tailscale terminates HTTPS with the
+    # ts.net cert (COOKIE_SECURE needs https) and forwards git-over-ssh on :22
+    # to the system sshd. Needs greyhavens tagged and svc:git defined/approved
+    # in the Tailscale admin console.
+
+    #  git remote set-url origin git@git.taile84901.ts.net:<owner>/<repo>.git
+
+    services.forgejo.settings.server = let
+      host = "git.taile84901.ts.net";
+    in {
+      DOMAIN = host;
+      ROOT_URL = "https://${host}/";
+      SSH_DOMAIN = host;
+    };
+    systemd.services.forgejo-tailscale-serve = let
+      tailscale = lib.getExe config.services.tailscale.package;
+      svc = "svc:git";
+    in {
+      description = "Publish forgejo as the Tailscale Service ${svc}";
+      after = ["tailscaled.service" "tailscaled-autoconnect.service"];
+      wants = ["tailscaled.service"];
+      wantedBy = ["multi-user.target"];
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+        ExecStart = [
+          "${tailscale} serve --service=${svc} --https=443 http://127.0.0.1:${toString config.services.forgejo.settings.server.HTTP_PORT}"
+          "${tailscale} serve --service=${svc} --tcp=22 tcp://127.0.0.1:22"
+        ];
+        ExecStop = "${tailscale} serve clear ${svc}";
+        # tailscaled may not be logged in (or the service approved) yet.
+        Restart = "on-failure";
+        RestartSec = 10;
+      };
+    };
+
+    # pg-migrate pulls from polarvortex over tailscale.
+    # TODO: greyhavens' polar key was hand-added to polarvortex's
+    # ~/.ssh/authorized_keys for pg-migrate (passwordless root there). Keep it
+    # while more services move over, then revoke:
+    #   ssh polarvortex "sed -i '/AAAAIAaJ66ZeIDx7qUtj5dT6GhwSDyw+qoXv/d' ~/.ssh/authorized_keys"
+    programs.ssh.knownHosts.polarvortex = {
+      hostNames = ["polarvortex" "polarvortex.taile84901.ts.net" "100.98.53.125"];
+      publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAUCCun1Zir0gpdkFhXxsub9RP6rjkPwKoDJRv8aksNj";
+    };
 
     # Interactive config lives in polar's ~/.zshrc (maidModules.zsh); keep the
     # system zshrc from running its own compinit and prompt.
