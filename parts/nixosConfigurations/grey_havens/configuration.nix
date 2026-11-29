@@ -117,6 +117,10 @@ in {
         (writeShellScriptBin "wake-polarbear" ''
           ${lib.getExe wakeonlan} -i 10.10.10.255 e8:62:be:ee:3e:aa
         '')
+        # polarbear only lets this key run `systemctl suspend`.
+        (writeShellScriptBin "sleep-polarbear" ''
+          ssh polarbear.taile84901.ts.net
+        '')
 
         # One-time PG14 -> PG16 migration (umami, litellm) before enabling
         # sparkyfitness-service. Remove once the upgrade is done.
@@ -381,6 +385,10 @@ in {
     # ~/.ssh/authorized_keys for pg-migrate (passwordless root there). Keep it
     # while more services move over, then revoke:
     #   ssh polarvortex "sed -i '/AAAAIAaJ66ZeIDx7qUtj5dT6GhwSDyw+qoXv/d' ~/.ssh/authorized_keys"
+    programs.ssh.knownHosts.polarbear = {
+      hostNames = ["polarbear.taile84901.ts.net"];
+      publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBfr34lHJaa5R6jolR/sHYnOVxJF41hhAbXbY7cGNdjj";
+    };
     programs.ssh.knownHosts.polarvortex = {
       hostNames = ["polarvortex" "polarvortex.taile84901.ts.net" "100.98.53.125"];
       publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAUCCun1Zir0gpdkFhXxsub9RP6rjkPwKoDJRv8aksNj";

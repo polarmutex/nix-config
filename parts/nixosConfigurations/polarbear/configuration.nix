@@ -136,6 +136,21 @@ in {
     # is unpowered then. 8 = NM_SETTING_WIRELESS_WAKE_ON_WLAN_MAGIC.
     networking.networkmanager.settings.connection."wifi.wake-on-wlan" = 8;
 
+    # greyhavens' sleep-polarbear: its key may only suspend this host, and
+    # polkit lets polar suspend from a non-local (SSH) session.
+    users.users.polar.openssh.authorizedKeys.keys = [
+      ''command="systemctl suspend",restrict ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAaJ66ZeIDx7qUtj5dT6GhwSDyw+qoXv/vruQnJ/Lx+u greyhavens''
+    ];
+    security.polkit.extraConfig = ''
+      polkit.addRule(function(action, subject) {
+        if ((action.id == "org.freedesktop.login1.suspend" ||
+             action.id == "org.freedesktop.login1.suspend-multiple-sessions") &&
+            subject.user == "polar") {
+          return polkit.Result.YES;
+        }
+      });
+    '';
+
     services.syncthing = {
       cert = "${./syncthing-cert.pem}";
       key = config.sops.secrets.syncthingKey.path;
