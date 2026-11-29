@@ -66,6 +66,7 @@ in {
       # self.nixosModules.kernel-hardening
       # self.nixosModules.server
       # services
+      self.nixosModules.backups-service
       self.nixosModules.website
       self.nixosModules.blog-service
       # self.nixosModules.fava-service
