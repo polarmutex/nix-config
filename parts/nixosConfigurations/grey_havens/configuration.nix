@@ -181,9 +181,15 @@ in {
             id = "QCFV4Z5-CUMSDJ7-PT6UYXT-WAGROMX-XVLNPQV-32T3TIS-5QZCT3M-OJHGEQ6";
             addresses = ["tcp://100.80.172.117:22000"];
           };
+          # Synology; its copy of the folder should be Receive Only so
+          # greyhavens stays the hub.
+          devices.nas = {
+            id = "QZ2AV4V-EZ6RGST-DJYMEDD-PPQSEXP-FW33M34-HPRJUJC-FGIUUFG-U37ZPAA";
+            addresses = ["tcp://100.122.114.2:22000"];
+          };
           folders."ideaverse-v2" = {
             path = "/home/polar/repos/personal/ideaverse";
-            devices = ["polarbear" "ipad-pro" "iphone"];
+            devices = ["polarbear" "ipad-pro" "iphone" "nas"];
           };
         };
       };
