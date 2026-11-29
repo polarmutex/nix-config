@@ -54,7 +54,6 @@ in {
       self.nixosModules.postgresql-service
       # self.nixosModules.paperclip-service
       self.nixosModules.security-monitoring
-      self.nixosModules.sparkyfitness-service
       self.nixosModules.tailscale
       self.nixosModules.umami-service
       self.nixosModules.rex

@@ -57,7 +57,7 @@ in {
       self.nixosModules.pg-migrate
       self.nixosModules.postgresql-service
       # self.nixosModules.security-monitoring
-      # self.nixosModules.sparkyfitness-service
+      self.nixosModules.sparkyfitness-service
       self.nixosModules.tailscale
       self.nixosModules.syncthing
       # self.nixosModules.umami-service
@@ -268,6 +268,46 @@ in {
           "${tailscale} serve --service=${svc} --https=443 http://127.0.0.1:${toString config.services.forgejo.settings.server.HTTP_PORT}"
           "${tailscale} serve --service=${svc} --tcp=22 tcp://127.0.0.1:22"
         ];
+        ExecStop = "${tailscale} serve clear ${svc}";
+        # tailscaled may not be logged in (or the service approved) yet.
+        Restart = "on-failure";
+        RestartSec = 10;
+      };
+    };
+
+    # SparkyFitness is tailnet-only, published as the Tailscale Service
+    # svc:fitness (https://fitness.taile84901.ts.net). Upstream's nginx vhost
+    # (frontend + /api proxy) listens on loopback only; Tailscale terminates
+    # HTTPS. Needs svc:fitness defined/approved in the Tailscale admin console.
+    services.sparkyfitness = let
+      host = "fitness.taile84901.ts.net";
+    in {
+      frontendUrl = "https://${host}";
+      nginx.virtualHost = host;
+    };
+    services.nginx.virtualHosts.${config.services.sparkyfitness.nginx.virtualHost} = {
+      listen = [
+        {
+          addr = "127.0.0.1";
+          port = 3011;
+        }
+      ];
+      extraConfig = ''
+        access_log /var/log/nginx/sparkyfitness.access.log;
+      '';
+    };
+    systemd.services.sparkyfitness-tailscale-serve = let
+      tailscale = lib.getExe config.services.tailscale.package;
+      svc = "svc:fitness";
+    in {
+      description = "Publish sparkyfitness as the Tailscale Service ${svc}";
+      after = ["tailscaled.service" "tailscaled-autoconnect.service"];
+      wants = ["tailscaled.service"];
+      wantedBy = ["multi-user.target"];
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+        ExecStart = "${tailscale} serve --service=${svc} --https=443 http://127.0.0.1:3011";
         ExecStop = "${tailscale} serve clear ${svc}";
         # tailscaled may not be logged in (or the service approved) yet.
         Restart = "on-failure";
