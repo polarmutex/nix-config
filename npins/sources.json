@@ -17,7 +17,7 @@
       "type": "Git",
       "repository": {
         "type": "Git",
-        "url": "ssh://git@git.polarmutex.dev/polar/beancount.git"
+        "url": "ssh://git@git.taile84901.ts.net/polar/beancount.git"
       },
       "branch": "main",
       "submodules": false,
@@ -230,7 +230,7 @@
       "type": "Git",
       "repository": {
         "type": "Git",
-        "url": "ssh://git@git.polarmutex.dev/polar/monolisa-font-flake.git"
+        "url": "ssh://git@git.taile84901.ts.net/polar/monolisa-font-flake.git"
       },
       "branch": "main",
       "submodules": false,

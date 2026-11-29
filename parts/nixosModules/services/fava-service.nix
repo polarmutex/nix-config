@@ -71,7 +71,7 @@
         type = lib.types.str;
         example = "git@github.com:user/ledger.git";
         description = "SSH URL of the git repository containing the ledger";
-        default = "ssh://git@git.polarmutex.dev/polar/beancount.git";
+        default = "ssh://git@git.taile84901.ts.net/polar/beancount.git";
       };
 
       gitBranch = lib.mkOption {
