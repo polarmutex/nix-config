@@ -49,8 +49,6 @@ in {
       self.nixosModules.blog-service
       self.nixosModules.fava-service
       # self.nixosModules.hermes-agent-service
-      self.nixosModules.litellm-service
-      self.nixosModules.miniflux-service
       self.nixosModules.postgresql-service
       # self.nixosModules.paperclip-service
       self.nixosModules.security-monitoring
@@ -263,11 +261,6 @@ in {
       # sops.secrets.example-key = {};
       # sops.secrets."myservice/my_subdir/my_secret" = {};
       secrets = {
-        liteLLMAppSecret = {
-          mode = "444";
-          group = "wheel";
-          owner = "litellm";
-        };
         umamiAppSecret = {
           mode = "444";
           group = "wheel";
@@ -306,10 +299,6 @@ in {
         morgenApiToken = {
           mode = "0400";
           owner = "polar";
-        };
-        minifluxCredentials = {
-          mode = "0400";
-          owner = "root";
         };
         tailscaleAuthKey = {
           mode = "0400";

@@ -5,11 +5,11 @@
     ...
   }: let
     # inherit (config.virtualisation.oci-containers) backend;
-    inherit (config.networking) domain;
     cfg = config.services.litellm;
 
     port = 4000;
   in {
+    # Listens on :4000 (host network); how it's reached is per host.
     virtualisation.oci-containers.containers = {
       litellm = {
         extraOptions = [
@@ -17,7 +17,11 @@
           # Bridge networking would require PostgreSQL to listen on TCP
           "--network=host"
         ];
-        image = "ghcr.io/berriai/litellm:main-stable";
+        # Pinned to v1.86.0 (main-stable as of 2026-05). Newer images run as
+        # uid 65532 and strip `?host=` from DATABASE_URL (forcing TCP + password),
+        # both of which break the root-over-socket ident auth below. nixpkgs'
+        # litellm can't be used instead: its prisma client isn't generated.
+        image = "ghcr.io/berriai/litellm@sha256:ebf2fc9bfcb186d34ddfd16bf4eb544e95bb8d3431aa616d39d9b16c73f54626";
         # Note: Cannot use port mapping with --network=host
         # ports = ["127.0.0.1:${builtins.toString port}:4000"];
         environment = {
@@ -75,21 +79,5 @@
       useDefaultShell = true;
     };
     users.groups.litellm = {};
-
-    services.nginx = {
-      virtualHosts = {
-        "litellm.${domain}" = {
-          forceSSL = true;
-          enableACME = true;
-          # extraConfig = ''
-          #   access_log /var/log/nginx/umami.access.log;
-          # '';
-
-          locations."/" = {
-            proxyPass = "http://127.0.0.1:${toString port}";
-          };
-        };
-      };
-    };
   };
 }

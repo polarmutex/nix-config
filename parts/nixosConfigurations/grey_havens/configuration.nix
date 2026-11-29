@@ -36,7 +36,28 @@ in {
     config,
     inputs,
     ...
-  }: {
+  }: let
+    # A oneshot unit publishing local endpoints as a Tailscale Service. Each
+    # svc:<name> must be defined in the admin console (endpoints matching
+    # these ports) and greyhavens approved as its host.
+    tailscaleServe = svc: endpoints: let
+      tailscale = lib.getExe config.services.tailscale.package;
+    in {
+      description = "Publish the Tailscale Service ${svc}";
+      after = ["tailscaled.service" "tailscaled-autoconnect.service"];
+      wants = ["tailscaled.service"];
+      wantedBy = ["multi-user.target"];
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+        ExecStart = map (e: "${tailscale} serve --service=${svc} ${e}") endpoints;
+        ExecStop = "${tailscale} serve clear ${svc}";
+        # tailscaled may not be logged in (or the service approved) yet.
+        Restart = "on-failure";
+        RestartSec = 10;
+      };
+    };
+  in {
     imports = [
       # self.nixosModules.core
       self.nixosModules.doas
@@ -50,8 +71,8 @@ in {
       # self.nixosModules.fava-service
       self.nixosModules.forgejo-service
       # self.nixosModules.hermes-agent-service
-      # self.nixosModules.litellm-service
-      # self.nixosModules.miniflux-service
+      self.nixosModules.litellm-service
+      self.nixosModules.miniflux-service
       # self.nixosModules.paperclip-service
       self.nixosModules.obsidian-xvfb-service
       self.nixosModules.pg-migrate
@@ -175,11 +196,11 @@ in {
       # sops.secrets.example-key = {};
       # sops.secrets."myservice/my_subdir/my_secret" = {};
       secrets = {
-        # liteLLMAppSecret = {
-        #   mode = "444";
-        #   group = "wheel";
-        #   owner = "litellm";
-        # };
+        liteLLMAppSecret = {
+          mode = "444";
+          group = "wheel";
+          owner = "litellm";
+        };
         # umamiAppSecret = {
         #   mode = "444";
         #   group = "wheel";
@@ -215,10 +236,10 @@ in {
           mode = "0400";
           owner = "polar";
         };
-        # minifluxCredentials = {
-        #   mode = "0400";
-        #   owner = "root";
-        # };
+        minifluxCredentials = {
+          mode = "0400";
+          owner = "root";
+        };
         tailscaleAuthKey = {
           mode = "0400";
           owner = "root";
@@ -253,27 +274,10 @@ in {
       ROOT_URL = "https://${host}/";
       SSH_DOMAIN = host;
     };
-    systemd.services.forgejo-tailscale-serve = let
-      tailscale = lib.getExe config.services.tailscale.package;
-      svc = "svc:git";
-    in {
-      description = "Publish forgejo as the Tailscale Service ${svc}";
-      after = ["tailscaled.service" "tailscaled-autoconnect.service"];
-      wants = ["tailscaled.service"];
-      wantedBy = ["multi-user.target"];
-      serviceConfig = {
-        Type = "oneshot";
-        RemainAfterExit = true;
-        ExecStart = [
-          "${tailscale} serve --service=${svc} --https=443 http://127.0.0.1:${toString config.services.forgejo.settings.server.HTTP_PORT}"
-          "${tailscale} serve --service=${svc} --tcp=22 tcp://127.0.0.1:22"
-        ];
-        ExecStop = "${tailscale} serve clear ${svc}";
-        # tailscaled may not be logged in (or the service approved) yet.
-        Restart = "on-failure";
-        RestartSec = 10;
-      };
-    };
+    systemd.services.forgejo-tailscale-serve = tailscaleServe "svc:git" [
+      "--https=443 http://127.0.0.1:${toString config.services.forgejo.settings.server.HTTP_PORT}"
+      "--tcp=22 tcp://127.0.0.1:22"
+    ];
 
     # SparkyFitness is tailnet-only, published as the Tailscale Service
     # svc:fitness (https://fitness.taile84901.ts.net). Upstream's nginx vhost
@@ -296,24 +300,19 @@ in {
         access_log /var/log/nginx/sparkyfitness.access.log;
       '';
     };
-    systemd.services.sparkyfitness-tailscale-serve = let
-      tailscale = lib.getExe config.services.tailscale.package;
-      svc = "svc:fitness";
-    in {
-      description = "Publish sparkyfitness as the Tailscale Service ${svc}";
-      after = ["tailscaled.service" "tailscaled-autoconnect.service"];
-      wants = ["tailscaled.service"];
-      wantedBy = ["multi-user.target"];
-      serviceConfig = {
-        Type = "oneshot";
-        RemainAfterExit = true;
-        ExecStart = "${tailscale} serve --service=${svc} --https=443 http://127.0.0.1:3011";
-        ExecStop = "${tailscale} serve clear ${svc}";
-        # tailscaled may not be logged in (or the service approved) yet.
-        Restart = "on-failure";
-        RestartSec = 10;
-      };
-    };
+    systemd.services.sparkyfitness-tailscale-serve = tailscaleServe "svc:fitness" [
+      "--https=443 http://127.0.0.1:3011"
+    ];
+
+    # Miniflux (svc:rss) and LiteLLM (svc:litellm) are tailnet-only too, served
+    # straight from their loopback/host listeners without nginx.
+    services.miniflux.config.BASE_URL = "https://rss.taile84901.ts.net/";
+    systemd.services.miniflux-tailscale-serve = tailscaleServe "svc:rss" [
+      "--https=443 http://${config.services.miniflux.config.LISTEN_ADDR}"
+    ];
+    systemd.services.litellm-tailscale-serve = tailscaleServe "svc:litellm" [
+      "--https=443 http://127.0.0.1:4000"
+    ];
 
     # pg-migrate pulls from polarvortex over tailscale.
     # TODO: greyhavens' polar key was hand-added to polarvortex's
