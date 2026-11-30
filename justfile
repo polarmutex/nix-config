@@ -52,3 +52,17 @@ deploy-polarvortex:
     nh os switch . --hostname polarvortex --target-host polar@polarvortex --elevation-strategy passwordless -v
 deploy-greyhavens:
     nh os switch . --hostname greyhavens --target-host polar@greyhavens --elevation-strategy passwordless -v
+
+# Evaluate a NixOS system without building it (catches eval errors)
+eval host:
+    nix eval --raw .#nixosConfigurations.{{host}}.config.system.build.toplevel.drvPath
+    @echo
+
+# Evaluate every NixOS system in the flake
+eval-all:
+    #!/bin/sh
+    set -eu
+    for host in $(nix eval --json .#nixosConfigurations --apply builtins.attrNames | jq -r '.[]'); do
+        echo "== $host"
+        just eval "$host"
+    done
