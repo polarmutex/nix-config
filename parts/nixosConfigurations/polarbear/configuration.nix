@@ -152,6 +152,39 @@ in {
       });
     '';
 
+    # RAM RGB (Corsair Vengeance DDR5): the DIMMs stay powered in S3, so the
+    # LEDs keep their last color while suspended. Black them out before sleep
+    # and reapply the awake color at boot and after resume. The CLI talks to
+    # the openrgb server (auto-connect + --nodetect) so only the server touches
+    # SMBus.
+    services.hardware.openrgb = {
+      enable = true;
+      motherboard = "amd";
+    };
+    # Gigabyte's ACPI claims the SMBus I/O range (\GSA1.SMBI), so i2c_piix4
+    # refuses to bind and the RAM is invisible to OpenRGB.
+    boot.kernelParams = ["acpi_enforce_resources=lax"];
+    systemd.services.rgb-awake = {
+      description = "Set RAM RGB color (Columbus Crew yellow)";
+      wantedBy = ["openrgb.service" "suspend.target" "hibernate.target" "hybrid-sleep.target" "suspend-then-hibernate.target"];
+      after = ["openrgb.service" "suspend.target" "hibernate.target" "hybrid-sleep.target" "suspend-then-hibernate.target"];
+      serviceConfig = {
+        Type = "oneshot";
+        # At boot the server needs a moment to detect devices and listen.
+        ExecStartPre = "${pkgs.bash}/bin/bash -c 'for i in $(seq 30); do (echo > /dev/tcp/127.0.0.1/6742) 2>/dev/null && exit 0; sleep 1; done; exit 1'";
+        ExecStart = "${pkgs.openrgb}/bin/openrgb --nodetect --device Vengeance --mode direct --color FEDD00";
+      };
+    };
+    systemd.services.rgb-sleep = {
+      description = "Turn off RAM RGB before sleep";
+      wantedBy = ["sleep.target"];
+      before = ["sleep.target"];
+      serviceConfig = {
+        Type = "oneshot";
+        ExecStart = "${pkgs.openrgb}/bin/openrgb --nodetect --device Vengeance --mode direct --color 000000";
+      };
+    };
+
     services.syncthing = {
       cert = "${./syncthing-cert.pem}";
       key = config.sops.secrets.syncthingKey.path;
