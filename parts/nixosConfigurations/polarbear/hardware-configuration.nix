@@ -16,7 +16,8 @@
     documentation.nixos.enable = false;
 
     boot = {
-      initrd.kernelModules = ["nvidia"];
+      # Early KMS needs the full nvidia stack in the initrd, not just the core module.
+      initrd.kernelModules = ["nvidia" "nvidia_modeset" "nvidia_uvm" "nvidia_drm"];
       initrd.availableKernelModules = ["nvme" "xhci_pci" "ahci" "usbhid" "usb_storage" "sd_mod"];
       loader.systemd-boot.enable = true;
       loader.systemd-boot.configurationLimit = 10;
@@ -38,9 +39,6 @@
         #     HSA_AMD = mkForce (kernel.option kernel.no);
         #   };
         # }
-      ];
-      extraModulePackages = [
-        config.boot.kernelPackages.nvidia_x11
       ];
     };
 
@@ -77,6 +75,8 @@
     };
 
     swapDevices = [];
+    # No disk swap; compressed RAM swap absorbs spikes (Android Studio, builds, ollama).
+    zramSwap.enable = true;
 
     hardware = {
       # cpu.intel.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
@@ -84,14 +84,14 @@
     };
     hardware.cpu.amd.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
 
-    # The open source driver does not support Maxwell GPUs.
-
     services.xserver.videoDrivers = ["nvidia"];
+    # amd-pstate-epp: powersave lets the EPP hint idle down; it still boosts fully under load.
+    powerManagement.cpuFreqGovernor = "powersave";
+
     hardware = {
-      # graphics = {
-      #   enable = true;
-      #   enable32Bit = true;
-      # };
+      graphics.enable32Bit = true;
+      # GPU access inside docker containers (--gpus / CDI).
+      nvidia-container-toolkit.enable = true;
       nvidia = {
         modesetting.enable = true;
         powerManagement = {
@@ -127,8 +127,7 @@
       initialHashedPassword = "$6$p/7P2dlx4xBEV72W$Ooep2JnmTJhTnexObNtAt3CNqRIhqgA2cD4bZtWMXOYAP.yBig8XToII0Fxy2Kc/Q12gep7Uqfsq6wIxRv7f21";
     };
 
-    services.udev.packages = [
-      pkgs.qmk-udev-rules
-    ];
+    # Installs qmk-udev-rules and creates the plugdev group its rules reference.
+    hardware.keyboard.qmk.enable = true;
   };
 }

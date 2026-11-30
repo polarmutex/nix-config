@@ -36,7 +36,10 @@ in {
     ...
   }: {
     nix.settings.cores = 4;
-    systemd.services.nix-daemon.serviceConfig.AllowedCPUs = "4-11";
+    # 4 jobs x 4 cores = all 16 threads. The default "auto" ran 16 jobs (64
+    # threads) and crashed builds; that was the real cause, not the CPU set.
+    nix.settings.max-jobs = 4;
+    # systemd.services.nix-daemon.serviceConfig.AllowedCPUs = "4-11";
 
     imports = [
       self.nixosModules.core

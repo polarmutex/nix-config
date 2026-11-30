@@ -92,7 +92,9 @@
     networking.firewall = {
       enable = true;
       allowPing = true;
-      allowedTCPPorts = [80 443 22];
+      # 80/443 no longer needed: public traffic arrives via the Cloudflare Tunnel
+      # and tailnet services via Tailscale serve.
+      allowedTCPPorts = [22];
     };
 
     # nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";

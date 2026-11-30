@@ -149,6 +149,8 @@ in {
       ];
     };
 
+    time.timeZone = "US/Eastern";
+
     networking = {
       hostName = "greyhavens";
       firewall.interfaces."tailscale0".allowedTCPPorts = [9119 9871];
@@ -196,6 +198,17 @@ in {
     };
 
     wrappers.claude-code-daily-log.enable = true;
+
+    # Installed on 26.05 (2026-11-29). Unset, it floats with nixpkgs and silently
+    # changes stateful defaults on the next release.
+    system.stateVersion = "26.05";
+
+    # This host doesn't import core (which enables nh clean), so nothing GCs the store.
+    nix.gc = {
+      automatic = true;
+      dates = "weekly";
+      options = "--delete-older-than 14d";
+    };
 
     sops = {
       # This will add secrets.yml to the nix store
