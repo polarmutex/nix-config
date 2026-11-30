@@ -453,7 +453,7 @@ in {
         claude-dailylog = {
           claudePackage = config.wrappers.claude-code-daily-log.wrapper;
           claudeBinName = "claude-daily-log";
-          herdrPackage = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.herdr;
+          hcPackage = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.herdr-core;
           # morgenApiTokenPath = config.sops.secrets.morgenApiToken.path;
           # claudeArgs = ["--dangerously-skip-permissions"];
         };
