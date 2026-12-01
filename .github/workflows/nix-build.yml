@@ -12,10 +12,10 @@ on:
       - 'parts/**'
       - 'npins/**'
       - '.github/workflows/nix-build.yml'
+  # PR branches are covered by pull_request; push only builds main.
   push:
-    branches-ignore:
-      - 'update/flake'
-      - 'automated-flake-update'
+    branches:
+      - main
     paths:
       - 'flake.nix'
       - 'inputs.nix'
@@ -26,6 +26,12 @@ on:
       - 'npins/**'
       - '.github/workflows/nix-build.yml'
   workflow_dispatch:
+
+# A new push to a PR cancels its in-progress run. Other runs are grouped by
+# commit, so every merged commit on main finishes and reaches cachix.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
 
 jobs:
 
