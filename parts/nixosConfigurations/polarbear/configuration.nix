@@ -280,6 +280,7 @@ in {
       zizmor
       unstable.defuddle
       unstable.zotero
+      kicad
       inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.herdr
       inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.herdr-core
       inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.herdr-app
