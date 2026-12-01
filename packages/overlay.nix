@@ -51,15 +51,6 @@ lib: config: inputs': self: let
       inherit config;
     };
 
-    # brave was removed from nixpkgs (no maintainers); keep it from a frozen pin
-    inherit
-      (import sources.nixpkgs-brave {
-        system = prev.stdenv.hostPlatform.system;
-        inherit config;
-      })
-      brave
-      ;
-
     # zizmor needs a newer rustc than stable nixpkgs ships
     inherit (final.unstable) zizmor;
 
