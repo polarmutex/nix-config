@@ -47,18 +47,50 @@
       in
         pkgs.writeShellScriptBin "upgrade-pg-cluster" ''
           set -eux
-          systemctl stop postgresql
-          export NEWDATA="/var/lib/postgresql/${newPostgres.psqlSchema}"
           export NEWBIN="${newPostgres}/bin"
           export OLDDATA="${pg.dataDir}"
           export OLDBIN="${pg.finalPackage}/bin"
+
+          check=0
+          live=()
+          for arg in "$@"; do
+            case $arg in -c | --check) check=1 ;; esac
+          done
+
+          if [ "$check" = 1 ]; then
+            # pg_upgrade --check works against the running old server; build the
+            # new cluster in a scratch dir so nothing is left behind.
+            NEWDATA=$(mktemp -d /var/lib/postgresql/upgrade-check.XXXXXX)
+            trap 'rm -rf "$NEWDATA"' EXIT
+            live=(--old-port ${toString pg.settings.port} --socketdir /run/postgresql)
+          else
+            NEWDATA="/var/lib/postgresql/${newPostgres.psqlSchema}"
+            if [ -e "$NEWDATA" ] && [ -n "$(ls -A "$NEWDATA")" ]; then
+              echo "upgrade-pg-cluster: $NEWDATA is not empty; remove it first" >&2
+              exit 1
+            fi
+            systemctl stop postgresql
+            # Copy mode leaves the old cluster intact, so bring it back on failure.
+            trap 'systemctl start postgresql' ERR
+          fi
+          export NEWDATA
           install -d -m 0700 -o postgres -g postgres "$NEWDATA"
           cd "$NEWDATA"
-          ${runuser} "$NEWBIN/initdb" -D "$NEWDATA" ${lib.escapeShellArgs pg.initdbArgs}
+
+          # pg_upgrade needs both clusters to agree on data checksums, and
+          # PG18's initdb enables them by default.
+          if LC_ALL=C ${runuser} "$OLDBIN/pg_controldata" "$OLDDATA" \
+            | grep -q '^Data page checksum version: *0$'; then
+            checksums=${if lib.versionAtLeast newPostgres.version "18" then "--no-data-checksums" else ""}
+          else
+            checksums=--data-checksums
+          fi
+
+          ${runuser} "$NEWBIN/initdb" -D "$NEWDATA" $checksums ${lib.escapeShellArgs pg.initdbArgs}
           ${runuser} "$NEWBIN/pg_upgrade" \
             --old-datadir "$OLDDATA" --new-datadir "$NEWDATA" \
             --old-bindir "$OLDBIN" --new-bindir "$NEWBIN" \
-            "$@"
+            "''${live[@]}" "$@"
         '');
     };
   };
