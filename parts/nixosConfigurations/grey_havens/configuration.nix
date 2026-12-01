@@ -161,9 +161,6 @@ in {
     services = {
       # claude-desktop.claudeCodePackage = config.wrappers.claude-code-polar.wrapper;
 
-      # PG17 -> PG18: run `upgrade-pg-cluster`, then make 18 the default and clear this.
-      postgresql-service.upgradeTo = pkgs.postgresql_18;
-
       obsidian-xvfb = {
         enable = true;
         user = "polar";
