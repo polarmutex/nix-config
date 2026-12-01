@@ -47,7 +47,6 @@ in {
       # services
       self.nixosModules.fava-service
       # self.nixosModules.hermes-agent-service
-      self.nixosModules.postgresql-service
       # self.nixosModules.paperclip-service
       self.nixosModules.security-monitoring
       self.nixosModules.tailscale
@@ -161,9 +160,6 @@ in {
           };
         };
       };
-
-      # Live cluster is /var/lib/postgresql/16; move to 17 with upgradeTo first.
-      postgresql-service.package = pkgs.postgresql_16;
 
       fava = {
         enable = false;
