@@ -25,7 +25,7 @@ stdenv.mkDerivation rec {
     inherit pname version src;
     pnpm = pnpm_10;
     fetcherVersion = 3;
-    hash = "sha256-MhqmNKAjFEsUwlzm1VYQzUTpc3JokNvSScUP2k6ospY=";
+    hash = "sha256-lC4I6W0ZOY7NmQBgdNb1Q+e03waEjpoQnRU+UA8PsXQ=";
   };
 
   preConfigure = ''
