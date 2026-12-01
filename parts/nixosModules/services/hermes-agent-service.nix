@@ -32,13 +32,34 @@
       hostUsers = lib.mkOption {
         type = lib.types.listOf lib.types.str;
         default = [];
-        description = "Users to receive a ~/.hermes symlink to the shared service state.";
+        description = "Users to receive a ~/.hermes symlink to the shared service state (container mode only).";
       };
 
       containerEnable = lib.mkOption {
         type = lib.types.bool;
         default = false;
-        description = "Run inside a persistent Ubuntu container (allows apt/pip/npm installs).";
+        description = ''
+          Run inside a persistent Ubuntu container (allows apt/pip/npm installs).
+          Default is native mode: a hardened systemd unit with only Nix-provided tools.
+          Upstream refuses container mode together with backendMode != "none".
+        '';
+      };
+
+      containerBackend = lib.mkOption {
+        type = lib.types.enum ["docker" "podman"];
+        default = "docker";
+        description = "Container runtime when containerEnable is set. Podman runs rootful (needs passwordless sudo for podman).";
+      };
+
+      backendMode = lib.mkOption {
+        type = lib.types.enum ["none" "serve" "dashboard"];
+        default = "none";
+        description = ''
+          Extra backend process run alongside the gateway: "serve" (headless, for
+          Desktop/WebSocket clients) or "dashboard" (adds the browser panel).
+          Binds services.hermes-agent.backend.host:port (default 127.0.0.1:9119);
+          non-loopback binds require auth.
+        '';
       };
 
       workingDirectory = lib.mkOption {
@@ -67,8 +88,11 @@
 
         workingDirectory = lib.mkIf (cfg.workingDirectory != null) cfg.workingDirectory;
 
+        backend.mode = cfg.backendMode;
+
         container = lib.mkIf cfg.containerEnable {
           enable = true;
+          backend = cfg.containerBackend;
           hostUsers = cfg.hostUsers;
         };
       };

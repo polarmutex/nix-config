@@ -61,6 +61,10 @@
       # Don't inherit wrappers here - they're added to pkgs via wrappersOverlay
       # and are auto-exposed as packages by nix-wrapper-modules
       inherit (pkgs) github-mcp;
+      # Same derivations the hosts use (greyhavens service, polarbear desktop),
+      # exposed so CI pushes them to cachix; there is no upstream cache.
+      hermes-agent = inputs'.hermes-agent.packages.default;
+      hermes-desktop = inputs'.hermes-agent.packages.desktop;
       inherit (pkgs) morgen-mcp;
       inherit (pkgs) mcp-nixos;
       inherit (pkgs) mcp-remote;

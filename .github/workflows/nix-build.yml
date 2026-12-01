@@ -88,6 +88,8 @@ jobs:
           - brave
           - context7-mcp
           - ghostty-polar
+          - hermes-agent
+          - hermes-desktop
           - mcp-nixos
           - morgen
           - neovim

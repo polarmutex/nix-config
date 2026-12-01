@@ -72,7 +72,7 @@ in {
       # self.nixosModules.fava-service
       self.nixosModules.bifrost-service
       self.nixosModules.forgejo-service
-      # self.nixosModules.hermes-agent-service
+      self.nixosModules.hermes-agent-service
       self.nixosModules.miniflux-service
       # self.nixosModules.paperclip-service
       self.nixosModules.obsidian-xvfb-service
@@ -108,6 +108,8 @@ in {
         git-polar
         htop
         lazygit
+        # Hermes Desktop's SSH connection runs `python3 -` here before startup.
+        python3
         inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.herdr
         inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.herdr-core
         unstable.dix
@@ -163,6 +165,23 @@ in {
         enable = true;
         user = "polar";
         vaultPath = "/home/polar/repos/personal/ideaverse";
+      };
+
+      # Primary Hermes agent. polarbear reaches it over SSH only: the CLI via
+      # `ssh -t greyhavens hermes`, Desktop via an SSH connection that starts its
+      # backend here on loopback (a non-loopback bind would need an auth provider).
+      hermes-agent-service = {
+        enable = true;
+        model = "gpt-5.6-sol";
+      };
+      hermes-agent = {
+        # Run as polar so the service, the SSH CLI and Desktop's SSH backend all
+        # own the same HERMES_HOME; hermes locks cron/state to owner-only modes.
+        user = "polar";
+        group = "users";
+        createUser = false;
+        # ChatGPT subscription; log in once with `hermes auth add openai-codex`.
+        settings.model.provider = "openai-codex";
       };
 
       tailscale.authKeyFile = config.sops.secrets.tailscaleAuthKey.path;
@@ -433,6 +452,8 @@ in {
     users.users.polar = {
       shell = pkgs.zsh;
       uid = 1000;
+      # hermes-agent cron workers need polar's user manager running at boot.
+      linger = true;
       isNormalUser = true;
       homeMode = "711";
       extraGroups = [

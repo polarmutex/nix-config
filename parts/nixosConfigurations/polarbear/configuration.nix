@@ -240,6 +240,12 @@ in {
     };
 
     environment.systemPackages = with pkgs; [
+      # Hermes runs on greyhavens. Desktop: add an SSH connection to
+      # polar@greyhavens.taile84901.ts.net. CLI: this wrapper attaches over SSH.
+      inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.desktop
+      (writeShellScriptBin "hermes" ''
+        exec ssh -t polar@greyhavens.taile84901.ts.net hermes $(printf '%q ' "$@")
+      '')
       ansible
       unstable.anki-bin
       unstable.devpod
