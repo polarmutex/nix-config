@@ -4,7 +4,7 @@
   fetchFromGitHub,
   fetchPnpmDeps,
   nodejs,
-  pnpm,
+  pnpm_10,
   pnpmConfigHook,
   makeWrapper,
 }:
@@ -19,10 +19,11 @@ stdenv.mkDerivation rec {
     hash = "sha256-eSMh5fgtkTjRPbN7RZZu3tb3294qRLaJZIVwH1pn/iI=";
   };
 
-  nativeBuildInputs = [ nodejs pnpm pnpmConfigHook makeWrapper ];
+  nativeBuildInputs = [ nodejs pnpm_10 pnpmConfigHook makeWrapper ];
 
   pnpmDeps = fetchPnpmDeps {
     inherit pname version src;
+    pnpm = pnpm_10;
     fetcherVersion = 3;
     hash = "sha256-MhqmNKAjFEsUwlzm1VYQzUTpc3JokNvSScUP2k6ospY=";
   };

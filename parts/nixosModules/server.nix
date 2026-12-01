@@ -31,30 +31,30 @@
     time.timeZone = lib.mkDefault "US/Eastern";
 
     # Journald log rotation and retention best practices
-    services.journald.extraConfig = ''
+    services.journald.settings.Journal = {
       # Storage settings
-      SystemMaxUse=1G
-      SystemKeepFree=2G
-      SystemMaxFileSize=100M
+      SystemMaxUse = "1G";
+      SystemKeepFree = "2G";
+      SystemMaxFileSize = "100M";
 
       # Runtime (volatile) storage
-      RuntimeMaxUse=100M
-      RuntimeKeepFree=100M
+      RuntimeMaxUse = "100M";
+      RuntimeKeepFree = "100M";
 
       # Retention settings
-      MaxRetentionSec=2week
-      MaxFileSec=1day
+      MaxRetentionSec = "2week";
+      MaxFileSec = "1day";
 
       # Forward to syslog for additional processing if needed
-      ForwardToSyslog=no
+      ForwardToSyslog = "no";
 
       # Compression
-      Compress=yes
+      Compress = "yes";
 
       # Rate limiting to prevent log flooding
-      RateLimitIntervalSec=30s
-      RateLimitBurst=10000
-    '';
+      RateLimitIntervalSec = "30s";
+      RateLimitBurst = 10000;
+    };
 
     # No mutable users by default
     users.mutableUsers = false;
