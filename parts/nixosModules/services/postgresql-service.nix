@@ -14,7 +14,7 @@
     options.services.postgresql-service = {
       package = lib.mkOption {
         type = lib.types.package;
-        default = pkgs.postgresql_17;
+        default = pkgs.postgresql_18;
         description = ''
           PostgreSQL major version for this host. Changing it points postgres at a
           new, empty data dir; run upgrade-pg-cluster (see upgradeTo) first.
