@@ -71,7 +71,7 @@
       inherit (pkgs) morgen;
       neovim = self'.packages.neovim-polar;
       inherit (pkgs) claude-plugins-telegram;
-      inherit (pkgs) paperclip;
+      # paperclip: not exposed; it needs pnpm 9, which 26.11 removed (upstream still pins 9.15.4).
       inherit (pkgs) mattpocock-skills;
       inherit (pkgs) obsidian-skills;
       inherit (pkgs) tsm;
