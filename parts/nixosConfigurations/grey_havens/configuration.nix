@@ -24,6 +24,7 @@ in {
       self.nixosModules.host-greyhavens
       inputs.sops-nix.nixosModules.sops
       inputs.noshell.nixosModules.default
+      inputs.ideaverse.nixosModules.default
       (import sources.nix-maid).nixosModules.default
       {
         programs.noshell.enable = true;
@@ -402,6 +403,10 @@ in {
     sops.templates."polarmutex-website.env".content = "GH_TOKEN=${config.sops.placeholder.githubAuth}";
     systemd.services.polarmutex-website.serviceConfig.EnvironmentFile = config.sops.templates."polarmutex-website.env".path;
 
+    # The Quartz site (ideaverse-public), served by nginx on loopback for the
+    # tunnel below. polarmutex-website above is still enabled but unrouted.
+    services.ideaverse.enable = true;
+
     # The public site and umami (whose tracker script visitors' browsers load)
     # go out through a Cloudflare Tunnel: outbound-only, no open ports or ACME.
     # The tunnel was created with `cloudflared tunnel create polarmutex`; its
@@ -412,7 +417,7 @@ in {
       tunnels."2d3f28f9-8e85-4855-93db-297a68da82e3" = {
         credentialsFile = config.sops.secrets.cloudflaredTunnelCredentials.path;
         ingress = {
-          "polarmutex.dev" = "http://127.0.0.1:${toString config.services.polarmutex-website.settings.PORT}";
+          "polarmutex.dev" = "http://127.0.0.1:${toString config.services.ideaverse.port}";
           "umami.polarmutex.dev" = "http://127.0.0.1:${toString config.services.umami.settings.PORT}";
         };
         default = "http_status:404";

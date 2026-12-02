@@ -158,6 +158,18 @@
       "url": "https://github.com/NousResearch/hermes-agent/archive/77236c4ad3b31764732b3d91f7fc5aefbabf5093.tar.gz",
       "hash": "sha256-2uo/1IEpYrSFs/Iwn+ANgYluZ2jQBkH8628q1pmbmvo="
     },
+    "ideaverse": {
+      "type": "Git",
+      "repository": {
+        "type": "Git",
+        "url": "ssh://git@git.taile84901.ts.net/polar/ideaverse-public.git"
+      },
+      "branch": "v5",
+      "submodules": false,
+      "revision": "c3e97fa22fa54a5316d11f04259448184de8453f",
+      "url": null,
+      "hash": "sha256-gAi5WcVYXmonEH+yiNj5XPAbsP3gsStxRQgra7sBanQ="
+    },
     "import-tree": {
       "type": "Git",
       "repository": {

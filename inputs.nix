@@ -48,6 +48,7 @@ in
     # These used `inputs.nixpkgs.follows = "nixpkgs"` in flake.nix.
     MorgenMCP = loadWith "MorgenMCP" {inherit nixpkgs;};
     bun2nix = loadWith "bun2nix" {inherit nixpkgs;};
+    ideaverse = loadWith "ideaverse" {inherit nixpkgs;};
   }
   // builtins.listToAttrs (map (name: {
       inherit name;
