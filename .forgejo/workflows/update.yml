@@ -1,0 +1,44 @@
+name: Update pins
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Fridays 15:17 UTC: after nix-packages' 09:17 update has had time to
+    # build and merge, so the nix-packages bump brings its new nixpkgs.
+    - cron: "17 15 * * 5"
+
+jobs:
+  update:
+    runs-on: native
+    env:
+      BRANCH: automated-pin-update
+      # Forgejo's automatic job token: read/write on this repo only.
+      TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      API: ${{ github.server_url }}/api/v1/repos/${{ github.repository }}
+    steps:
+      - name: Update pins and open a PR
+        shell: bash
+        run: |
+          set -euo pipefail
+          server=${{ github.server_url }}
+          git clone "https://oauth2:${TOKEN}@${server#https://}/${{ github.repository }}.git" .
+          git switch -C "$BRANCH"
+
+          .forgejo/update-pins.sh /tmp/commit-msg.txt
+          [ -f /tmp/commit-msg.txt ] || exit 0
+
+          git -c user.name="Forgejo Actions" -c user.email="actions@noreply.localhost" \
+            commit -aqF /tmp/commit-msg.txt
+          git push -f origin "$BRANCH"
+
+          open=$(curl -fsS -H "Authorization: token $TOKEN" "$API/pulls?state=open&limit=50" \
+            | jq --arg b "$BRANCH" '[.[] | select(.head.ref == $b)] | length')
+          if [ "$open" = 0 ]; then
+            jq -n --arg h "$BRANCH" --rawfile body /tmp/commit-msg.txt \
+              '{title: "chore: update pins", head: $h, base: "main", body: $body}' \
+              | curl -fsS -X POST -H "Authorization: token $TOKEN" -H "Content-Type: application/json" \
+                  "$API/pulls" -d @- > /dev/null
+            echo "Opened PR"
+          else
+            echo "Updated the open PR"
+          fi

@@ -327,6 +327,43 @@ in {
       "--tcp=22 tcp://127.0.0.1:22"
     ];
 
+    # Forgejo Actions runner for light jobs (nix-config's weekly npins update).
+    # Jobs run directly on the host, not in containers; package builds stay on
+    # nix-packages' GitHub CI. Create the runner in Site administration ->
+    # Actions -> Runners: its UUID goes below, its token in forgejoRunnerToken.
+    services.forgejo-runner = {
+      package = pkgs.forgejo-runner;
+      instances.greyhavens = {
+        enable = true;
+        settings = {
+          runner = {
+            labels = ["native:host"];
+            capacity = 1;
+          };
+          server.connections.default = {
+            url = config.services.forgejo.settings.server.ROOT_URL;
+            uuid = "REPLACE-WITH-RUNNER-UUID";
+          };
+        };
+        secrets.server.connections.default.token_url = config.sops.secrets.forgejoRunnerToken.path;
+        hostPackages = with pkgs; [
+          bash
+          coreutils
+          curl
+          findutils
+          gawk
+          gitMinimal
+          gnugrep
+          gnused
+          jq
+          nix
+          nix-prefetch-git
+          npins
+        ];
+      };
+    };
+    sops.secrets.forgejoRunnerToken = {};
+
     # SparkyFitness is tailnet-only, published as the Tailscale Service
     # svc:fitness (https://fitness.taile84901.ts.net). Upstream's nginx vhost
     # (frontend + /api proxy) listens on loopback only; Tailscale terminates
