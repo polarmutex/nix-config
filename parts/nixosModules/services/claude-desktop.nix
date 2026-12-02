@@ -23,6 +23,8 @@
 
       services.claude-cowork = {
         enable = true;
+        # Upstream's default reads the deprecated `pkgs.system`.
+        package = inputs.claude-cowork-service.packages.${pkgs.stdenv.hostPlatform.system}.claude-cowork-service;
         extraPath = [cfg.claudeCodePackage];
       };
     };
