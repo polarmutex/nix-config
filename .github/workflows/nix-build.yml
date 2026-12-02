@@ -104,6 +104,7 @@ jobs:
           - ollama
           - ollama-cuda
           - ungoogled-chromium
+          - unifi-network-mcp
           - wezterm
           - whisper-cpp-cuda
           - whisper-dictation
