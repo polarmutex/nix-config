@@ -68,11 +68,10 @@
       systemd.services.xvfb = {
         description = "Xvfb virtual framebuffer ${cfg.display}";
         wantedBy = ["multi-user.target"];
-        after = ["network-online.target"];
         serviceConfig = {
           Type = "simple";
           User = cfg.user;
-          ExecStart = "${pkgs.xorg.xorgserver}/bin/Xvfb ${cfg.display} -screen 0 ${w}x${h}x24 -ac";
+          ExecStart = "${pkgs.xorg-server}/bin/Xvfb ${cfg.display} -screen 0 ${w}x${h}x24 -ac";
           Restart = "on-failure";
           RestartSec = 5;
         };
@@ -108,7 +107,7 @@
           Type = "simple";
           User = cfg.user;
           ExecStartPre = pkgs.writeShellScript "wait-for-xvfb" ''
-            until ${pkgs.xorg.xdpyinfo}/bin/xdpyinfo -display ${cfg.display} >/dev/null 2>&1; do
+            until ${pkgs.xdpyinfo}/bin/xdpyinfo -display ${cfg.display} >/dev/null 2>&1; do
               sleep 1
             done
           '';

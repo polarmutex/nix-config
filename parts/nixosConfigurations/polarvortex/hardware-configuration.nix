@@ -94,7 +94,7 @@
     #  options.services.openssh.macs.default
     #  ++ [
     # ];
-    services.openssh.moduliFile = "/etc/${moduli_file}";
+    services.openssh.settings.ModuliFile = "/etc/${moduli_file}";
     environment.etc."${moduli_file}".text = "";
 
     services.logrotate = {

@@ -33,7 +33,7 @@
         after = ["network-online.target"];
         serviceConfig = {
           Type = "simple";
-          ExecStart = "${pkgs.xorg.xorgserver}/bin/Xvfb ${cfg.display} -screen 0 ${w}x${h}x24 -ac";
+          ExecStart = "${pkgs.xorg-server}/bin/Xvfb ${cfg.display} -screen 0 ${w}x${h}x24 -ac";
           Restart = "on-failure";
           RestartSec = 5;
         };
