@@ -342,7 +342,7 @@ in {
           };
           server.connections.default = {
             url = config.services.forgejo.settings.server.ROOT_URL;
-            uuid = "REPLACE-WITH-RUNNER-UUID";
+            uuid = "b3756838-c120-4974-9aba-b47e499d8bfc";
           };
         };
         secrets.server.connections.default.token_url = config.sops.secrets.forgejoRunnerToken.path;
