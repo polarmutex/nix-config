@@ -1,7 +1,7 @@
 # Rex terminal multiplexer server: https://www.superlogical.com/rex/docs/linux/installation#nix-and-nixos
 {
   flake.nixosModules.rex = let
-    sources = import ../../../npins;
+    sources = import ../../../sources.nix;
     # The rex flake's only input is nixpkgs; feed it our unstable pin.
     nixpkgs = {
       outPath = sources.nixpkgs-unstable;

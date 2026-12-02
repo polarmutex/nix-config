@@ -6,7 +6,7 @@
     wlib,
     ...
   }: let
-    sources = import ../../../npins;
+    sources = import ../../../sources.nix;
 
     # Use mnw's npinsToPlugins which properly transforms npins sources to vim plugins
     mnwLib = (import sources.mnw).lib;

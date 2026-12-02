@@ -7,7 +7,7 @@
   ...
 }: let
   flakeCfg = config;
-  sources = import ../../../npins;
+  sources = import ../../../sources.nix;
   evalConfig = import "${sources.nixpkgs}/nixos/lib/eval-config.nix";
   system = "x86_64-linux";
 in {

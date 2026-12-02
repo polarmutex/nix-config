@@ -2,7 +2,7 @@
 # Replaces the `inputs` block of flake.nix; consumers keep using
 # `inputs.<name>.packages.${system}`, `inputs.<name>.nixosModules`, etc.
 let
-  sources = import ./npins;
+  sources = import ./sources.nix;
   flake-compat = import sources.flake-compat;
   load = name: let
     s = sources.${name};
@@ -45,9 +45,7 @@ in
       nixpkgs = load "nixpkgs-unstable";
       flake-utils = null; # declared but unused
     };
-    # These used `inputs.nixpkgs.follows = "nixpkgs"` in flake.nix.
-    MorgenMCP = loadWith "MorgenMCP" {inherit nixpkgs;};
-    bun2nix = loadWith "bun2nix" {inherit nixpkgs;};
+    # This used `inputs.nixpkgs.follows = "nixpkgs"` in flake.nix.
     ideaverse = loadWith "ideaverse" {inherit nixpkgs;};
   }
   // builtins.listToAttrs (map (name: {
@@ -55,6 +53,7 @@ in
       value = load name;
     }) [
       "flake-parts"
+      "nix-packages"
       "hardware"
       "sops-nix"
       "noshell"
