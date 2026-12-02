@@ -87,9 +87,10 @@
         pyyaml
         jsonschema
         python-dotenv
-        mcp
+        # unifi-mcp imports mcp.server.fastmcp, which mcp 2.x removed
+        mcp_1
       ]
-      ++ mcp.optional-dependencies.cli;
+      ++ mcp_1.optional-dependencies.cli;
 
     pythonImportsCheck = ["unifi_mcp_shared"];
 
@@ -134,9 +135,9 @@ in
         omegaconf
         jsonschema
         typing-extensions
-        mcp
+        mcp_1
       ]
-      ++ mcp.optional-dependencies.cli;
+      ++ mcp_1.optional-dependencies.cli;
 
     pythonImportsCheck = ["unifi_network_mcp"];
 
