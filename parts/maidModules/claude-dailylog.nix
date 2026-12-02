@@ -162,13 +162,22 @@
               echo "claude not running in ${cfg.agentName}; restarting claude-dailylog.service" >&2
               ${pkgs.systemd}/bin/systemctl --user restart claude-dailylog.service
             fi
-            # A send to a still-booting agent can be dropped, so wait for it to settle;
-            # --if idle then fails loudly instead of typing into a busy/unready session.
+            # A send to a still-booting agent can be dropped, so wait for it to settle,
+            # then fail loudly instead of typing into a busy/unready session.
+            # `--if idle` can't be used: after a finished turn the status is "done", not "idle".
+            send_if_ready() {
+              local state
+              state=$($HC get ${cfg.agentName} --json | ${pkgs.jq}/bin/jq -r '.status.state')
+              case "$state" in
+                idle | done) $HC send ${cfg.agentName} "$1" ;;
+                *) echo "${cfg.agentName} is $state, not idle/done; not sending" >&2; return 1 ;;
+              esac
+            }
             $HC wait ${cfg.agentName} --timeout 60 || true
-            $HC send --if idle ${cfg.agentName} "/clear"
+            send_if_ready "/clear"
             sleep 1
             $HC wait ${cfg.agentName} --timeout 10 || true
-            $HC send --if idle ${cfg.agentName} ${lib.escapeShellArg cfg.dailyPrompt}
+            send_if_ready ${lib.escapeShellArg cfg.dailyPrompt}
           '';
         # else
         #   pkgs.writeShellScript "zellij-claude-dailylog-prompt" ''
