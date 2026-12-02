@@ -147,14 +147,15 @@
     "nix-packages": {
       "type": "Git",
       "repository": {
-        "type": "Git",
-        "url": "file:///home/polar/repos/personal/nix-packages/.bare"
+        "type": "GitHub",
+        "owner": "polarmutex",
+        "repo": "nix-packages"
       },
       "branch": "main",
       "submodules": false,
-      "revision": "541e47b7ae95b5a47d6fcab54442acd39308081f",
-      "url": null,
-      "hash": "sha256-AGS4O3WB2iNKG8qP1CZ/LleiRN3XojysxabvQYmG57s="
+      "revision": "32c05a39b439e2f78608df376a2e63a68d1592b9",
+      "url": "https://github.com/polarmutex/nix-packages/archive/32c05a39b439e2f78608df376a2e63a68d1592b9.tar.gz",
+      "hash": "sha256-OsfZxDubxwiSUWZRws7L124zvupOTnNz2Q6/yaK+5Q0="
     },
     "nix-wrapper-modules": {
       "type": "Git",
