@@ -451,7 +451,7 @@ in {
 
     users.users.polar = {
       shell = pkgs.zsh;
-      uid = 1000;
+      uid = 1001;
       # hermes-agent cron workers need polar's user manager running at boot.
       linger = true;
       isNormalUser = true;

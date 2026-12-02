@@ -5,7 +5,7 @@
     ];
 
     users.users.polar = {
-      uid = 10000;
+      uid = 1001;
     };
   };
 }
