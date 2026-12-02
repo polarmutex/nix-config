@@ -252,7 +252,7 @@ in {
       # unstable.devcontainer  # FIXME: broken build in current nixpkgs-unstable
       flameshot
       unstable.gramps
-      unstable.libreoffice-fresh
+      unstable.libreoffice
       netscanner
       nix-diff
       unstable.npins
