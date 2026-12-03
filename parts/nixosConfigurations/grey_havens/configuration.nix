@@ -487,6 +487,8 @@ in {
       openssh.authorizedKeys.keys = [
         "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHbz2XTIkG243vLbwjtQiVjprh8xpqLbM8VYz+bGZwlp polarbear"
         "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJ6Rnxl/kRa8i/Ekbu80BhJjursrirI9ak+Eidjw4aF5 herdr-mobile"
+        # herdr iOS app on the phone
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIE/ZSvEUmYD8nHYz56w2wUlSgYw9+nbTSwm2raKvS09b herdr-mobile"
       ];
       maid = {
         imports = [
