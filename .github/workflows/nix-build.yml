@@ -42,20 +42,21 @@ jobs:
     steps:
     - uses: actions/checkout@v7
 
-    - name: Setup SSH known hosts
-      uses: nick-fields/retry@v4
+    - name: Join the tailnet
+      uses: tailscale/github-action@v4
       with:
-        timeout_minutes: 1
-        max_attempts: 3
-        retry_wait_seconds: 5
-        command: |
-          mkdir -p ~/.ssh
-          echo "git.polarmutex.dev ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAUCCun1Zir0gpdkFhXxsub9RP6rjkPwKoDJRv8aksNj" >> ~/.ssh/known_hosts
+        oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+        oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+        tags: tag:ci
 
-    - name: Setup SSH agent
-      uses: webfactory/ssh-agent@v0.10.0
-      with:
-        ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+    - name: Fetch forge-hosted pins over https
+      env:
+        FORGEJO_TOKEN: ${{ secrets.FORGEJO_TOKEN }}
+      run: |
+        # ideaverse, monolisa-font-flake and beancount are pinned as
+        # ssh://git@git.taile84901.ts.net/...; Nix fetches them with git,
+        # which applies this rewrite.
+        git config --global url."https://oauth2:${FORGEJO_TOKEN}@git.taile84901.ts.net/".insteadOf "ssh://git@git.taile84901.ts.net/"
 
     - uses: cachix/install-nix-action@v32
       with:
@@ -71,10 +72,6 @@ jobs:
       with:
         name: polarmutex
         authToken: '${{ secrets.CACHIX_AUTH_TOKEN }}'
-
-    - name: Test SSH connectivity
-      run: |
-        ssh -T git@git.polarmutex.dev || true
 
     - name: Run nix flake check
       run: |
@@ -117,16 +114,6 @@ jobs:
     steps:
     - uses: actions/checkout@v7
 
-    - name: Setup SSH known hosts
-      run: |
-        mkdir -p ~/.ssh
-        echo "git.polarmutex.dev ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAUCCun1Zir0gpdkFhXxsub9RP6rjkPwKoDJRv8aksNj" >> ~/.ssh/known_hosts
-
-    - name: Setup SSH agent
-      uses: webfactory/ssh-agent@v0.10.0
-      with:
-        ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
-
     - uses: cachix/install-nix-action@v32
       with:
         extra_nix_config: |
@@ -142,10 +129,6 @@ jobs:
       with:
         name: polarmutex
         authToken: '${{ secrets.CACHIX_AUTH_TOKEN }}'
-
-    - name: Test SSH connectivity
-      run: |
-        ssh -T git@git.polarmutex.dev || true
 
     - name: Build package
       id: build
