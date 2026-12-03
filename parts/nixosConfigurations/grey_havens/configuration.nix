@@ -111,6 +111,13 @@ in {
         lazygit
         # Hermes Desktop's SSH connection runs `python3 -` here before startup.
         python3
+        # Shadows the hermes CLI so other users (polar) run it as the hermes
+        # user and reach the running instance; its state is owner-only.
+        (lib.hiPrio (writeShellScriptBin "hermes" ''
+          hermes=${config.services.hermes-agent.package}/bin/hermes
+          [ "$(id -un)" = hermes ] && exec "$hermes" "$@"
+          exec sudo -iu hermes "$hermes" "$@"
+        ''))
         inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.herdr
         inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.herdr-core
         unstable.dix
