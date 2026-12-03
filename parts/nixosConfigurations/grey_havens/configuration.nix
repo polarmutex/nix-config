@@ -176,11 +176,9 @@ in {
         model = "gpt-5.6-sol";
       };
       hermes-agent = {
-        # Run as polar so the service, the SSH CLI and Desktop's SSH backend all
-        # own the same HERMES_HOME; hermes locks cron/state to owner-only modes.
-        user = "polar";
-        group = "users";
-        createUser = false;
+        # Runs as its own `hermes` user (module default) so it only sees the
+        # vault through group permissions below. The SSH CLI and Desktop's SSH
+        # backend log in as hermes too: hermes locks cron/state to owner-only modes.
         # ChatGPT subscription; log in once with `hermes auth add openai-codex`.
         settings.model.provider = "openai-codex";
       };
@@ -212,6 +210,8 @@ in {
           folders."ideaverse-v2" = {
             path = "/home/polar/repos/personal/ideaverse";
             devices = ["polarbear" "ipad-pro" "iphone" "nas"];
+            # Keeps aios' group-write ACL intact (see the tmpfiles rules).
+            ignorePerms = true;
           };
         };
       };
@@ -407,6 +407,17 @@ in {
     # tunnel below. polarmutex-website above is still enabled but unrouted.
     services.ideaverse.enable = true;
 
+    # Hermes reads the vault through polar's `users` group (files are already
+    # g+r) and writes only aios. The default ACL makes every writer's new files
+    # group-writable there regardless of umask; syncthing's ignorePerms keeps it
+    # from chmodding them back. The root is closed to everyone else.
+    systemd.tmpfiles.rules = [
+      "z /home/polar/repos/personal/ideaverse 0750 polar users -"
+      "A+ /home/polar/repos/personal/ideaverse/aios - - - - g:users:rwX,d:g:users:rwX"
+    ];
+    # ProtectSystem=strict leaves /home read-only to the unit otherwise.
+    systemd.services.hermes-agent.serviceConfig.ReadWritePaths = ["/home/polar/repos/personal/ideaverse/aios"];
+
     # The public site and umami (whose tracker script visitors' browsers load)
     # go out through a Cloudflare Tunnel: outbound-only, no open ports or ACME.
     # The tunnel was created with `cloudflared tunnel create polarmutex`; its
@@ -457,7 +468,7 @@ in {
     users.users.polar = {
       shell = pkgs.zsh;
       uid = 1001;
-      # hermes-agent cron workers need polar's user manager running at boot.
+      # polar's maid user services need its user manager running at boot.
       linger = true;
       isNormalUser = true;
       homeMode = "711";
@@ -512,6 +523,12 @@ in {
         };
       };
     };
+
+    services.openssh.settings.AllowUsers = ["hermes"];
+    users.users.hermes.extraGroups = ["users"];
+    users.users.hermes.openssh.authorizedKeys.keys = [
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHbz2XTIkG243vLbwjtQiVjprh8xpqLbM8VYz+bGZwlp polarbear"
+    ];
 
     users.users.root = {
       initialHashedPassword = "$6$XvQOK8GW5DiRzqhR$g2LCu4rz2OfHRmYUbzaxTn/hz0h8IEHREG3/oW6U/8N3miFxUoYhIiLNjoS0cZXQHqgcaVAv5y1t4.eKxZi/..";
