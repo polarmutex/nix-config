@@ -394,9 +394,11 @@ in {
 
     # Hindsight (svc:memory, https://memory.taile84901.ts.net) is tailnet-only:
     # the web UI at /, REST (/v1) and MCP (/mcp) beside it. REST and MCP need
-    # HINDSIGHT_API_TENANT_API_KEY as a bearer token. The LLM and embeddings run on the ChatGPT plan through a Codex
-    # login of hindsight's own (refresh tokens rotate, so it can't share
-    # hermes'); log in once with `hindsight-codex-login`. Reranking calls Cohere.
+    # HINDSIGHT_API_TENANT_API_KEY as a bearer token. The LLM runs on the
+    # ChatGPT plan through a Codex login of hindsight's own (refresh tokens
+    # rotate, so it can't share hermes'); log in once with
+    # `hindsight-codex-login`. Codex can't do embeddings without API billing, so
+    # those run locally (ONNX, multilingual-e5-small). Reranking calls Cohere.
     # The embedding dimension is fixed by the first migration, so changing the
     # embeddings model later means re-creating the database. Needs svc:memory
     # defined/approved in the Tailscale admin console.
@@ -407,8 +409,7 @@ in {
         CODEX_HOME = "/var/lib/hindsight/codex";
         HINDSIGHT_API_LLM_PROVIDER = "openai-codex";
         HINDSIGHT_API_LLM_MODEL = "gpt-6-luna";
-        HINDSIGHT_API_EMBEDDINGS_PROVIDER = "openai-codex";
-        HINDSIGHT_API_EMBEDDINGS_OPENAI_MODEL = "text-embedding-3-small";
+        HINDSIGHT_API_EMBEDDINGS_PROVIDER = "onnx";
         HINDSIGHT_API_RERANKER_PROVIDER = "cohere";
       };
     };

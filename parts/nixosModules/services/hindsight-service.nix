@@ -24,6 +24,11 @@
       pythonRemoveDeps = old.pythonRemoveDeps ++ ["text2date"];
       # Wants >= 1.109; nixpkgs has 1.108.
       pythonRelaxDeps = old.pythonRelaxDeps ++ ["litellm"];
+      # The local-onnx extra, for in-process embeddings (provider "onnx"); the
+      # model is fetched from Hugging Face into $HOME/.cache on first start.
+      dependencies =
+        old.dependencies
+        ++ (with pkgs.unstable.python3Packages; [onnxruntime transformers tokenizers huggingface-hub]);
     });
 
     # The web UI, from llm-agents (1.1.0) moved to the API's version.
