@@ -420,6 +420,10 @@ in {
         HINDSIGHT_API_EMBEDDINGS_ONNX_MAX_TOKENS = "1024";
         HINDSIGHT_API_RERANKER_PROVIDER = "onnx";
         HINDSIGHT_API_RERANKER_ONNX_MODEL_ID = "hindsight-ai/hs-rerank-1";
+        # The default 300 candidates per recall took minutes on this Celeron;
+        # mid/high budgets use the general cap.
+        HINDSIGHT_API_RERANKER_MAX_CANDIDATES = "60";
+        HINDSIGHT_API_RERANKER_MAX_CANDIDATES_LOW = "30";
       };
     };
     # Skipped (instead of failing activation) until hindsight-codex-login has
