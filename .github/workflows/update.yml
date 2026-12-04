@@ -75,6 +75,10 @@ jobs:
                   # ssh://git@git.taile84901.ts.net/...; git (and so npins and
                   # Nix) applies this rewrite.
                   git config --global url."https://oauth2:${FORGEJO_TOKEN}@git.taile84901.ts.net/".insteadOf "ssh://git@git.taile84901.ts.net/"
+                  # nix-prefetch-git (used by npins for changed Git pins) sets
+                  # HOME=/homeless-shelter; pin the global config path so the
+                  # rewrite still applies.
+                  echo "GIT_CONFIG_GLOBAL=$HOME/.gitconfig" >> "$GITHUB_ENV"
 
             - name: Install Nix
               uses: cachix/install-nix-action@v32
