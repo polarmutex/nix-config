@@ -9,7 +9,7 @@
 
     config = {
       # insider asar needs a newer electron than nixpkgs' default
-      package = pkgs.unstable.obsidian.override {electron = pkgs.unstable.electron_44;};
+      package = pkgs.unstable.obsidian.override {electron_43 = pkgs.unstable.electron_44;};
 
       prefixVar = [
         [
