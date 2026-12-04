@@ -208,9 +208,9 @@
       },
       "branch": "main",
       "submodules": false,
-      "revision": "df7be04d6de5781cc5546168aedbae854987f495",
-      "url": "https://github.com/nvimtools/none-ls.nvim/archive/df7be04d6de5781cc5546168aedbae854987f495.tar.gz",
-      "hash": "sha256-TXbG7lLIuDVmQPoZX4C6qArTv+2hFfX17fSL9zWMhuU="
+      "revision": "838f6f9df491bf0d3e5afc91866a052ed5d6e680",
+      "url": "https://github.com/nvimtools/none-ls.nvim/archive/838f6f9df491bf0d3e5afc91866a052ed5d6e680.tar.gz",
+      "hash": "sha256-ewbCo9JFEBt9ksPcPi5mKgZ79l03ZOxEAg+lPLaGGus="
     },
     "nui.nvim": {
       "type": "GitRelease",

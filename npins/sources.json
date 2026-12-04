@@ -21,9 +21,9 @@
       },
       "branch": "main",
       "submodules": false,
-      "revision": "39f0eaae4e063bd7b620f94ad2157263e0eb388e",
+      "revision": "f7017b6c1cecca2c1242bc8f73db4fbbb86d818b",
       "url": null,
-      "hash": "sha256-n69Eg5NDwh/cNzbKMFJsjg2hdCxdGzQ6c/67m9EEQWE="
+      "hash": "sha256-i7l/bT3gwr2crbufwKHbNilM3yIiBDurHMIde/k7D0k="
     },
     "blink.cmp": {
       "type": "GitRelease",
@@ -76,9 +76,9 @@
       },
       "branch": "main",
       "submodules": false,
-      "revision": "0fbfda5a91f4adc311daca25acc99132f40f0b6e",
-      "url": "https://github.com/anthropics/claude-plugins-official/archive/0fbfda5a91f4adc311daca25acc99132f40f0b6e.tar.gz",
-      "hash": "sha256-J9pxacOMDz6wEHJHo5d0JhLfR/95hhJwUz1RmHqRvcI="
+      "revision": "5f07a0a7df167885abcea9e612a338d33dc6992f",
+      "url": "https://github.com/anthropics/claude-plugins-official/archive/5f07a0a7df167885abcea9e612a338d33dc6992f.tar.gz",
+      "hash": "sha256-0gqwpXbDlTzFSJ4/BgeDS9DZ0xIgyLQHgFBcq1dAyQA="
     },
     "flake-compat": {
       "type": "Git",
@@ -102,9 +102,9 @@
       },
       "branch": "main",
       "submodules": false,
-      "revision": "ea2630b7470978622c7689a1ff75d2b389175399",
-      "url": "https://github.com/hercules-ci/flake-parts/archive/ea2630b7470978622c7689a1ff75d2b389175399.tar.gz",
-      "hash": "sha256-V1h85lUaJBQoHFrB2vpXZOE0Ju1MYSnIpsehoVZYlDo="
+      "revision": "63bf28d1422cb81de4e64a29cb4c7b92ca5d97fc",
+      "url": "https://github.com/hercules-ci/flake-parts/archive/63bf28d1422cb81de4e64a29cb4c7b92ca5d97fc.tar.gz",
+      "hash": "sha256-Ljl9I/IJyDOIfWQtXod8f81JnDgc4HoveQrobekrtX4="
     },
     "flakey-profile": {
       "type": "Git",
@@ -141,9 +141,9 @@
       },
       "branch": "master",
       "submodules": false,
-      "revision": "ec39df522f291a1da3bee80d3ff67d99c57a17b0",
-      "url": "https://github.com/nixos/nixos-hardware/archive/ec39df522f291a1da3bee80d3ff67d99c57a17b0.tar.gz",
-      "hash": "sha256-9QjYnidlKg7EtcPkr07D3epP7I1WuVBfA5nk47+I5dc="
+      "revision": "274a526859231d19c0de183ffb3b97857461b6c8",
+      "url": "https://github.com/nixos/nixos-hardware/archive/274a526859231d19c0de183ffb3b97857461b6c8.tar.gz",
+      "hash": "sha256-StunNPOxevK93m78TUXd9/29ICxojoQiyM+wOK4g+wo="
     },
     "hermes-agent": {
       "type": "Git",
@@ -154,9 +154,9 @@
       },
       "branch": "main",
       "submodules": false,
-      "revision": "77236c4ad3b31764732b3d91f7fc5aefbabf5093",
-      "url": "https://github.com/NousResearch/hermes-agent/archive/77236c4ad3b31764732b3d91f7fc5aefbabf5093.tar.gz",
-      "hash": "sha256-2uo/1IEpYrSFs/Iwn+ANgYluZ2jQBkH8628q1pmbmvo="
+      "revision": "a621729d24a1eea55dc09578c47797f901c99b8c",
+      "url": "https://github.com/NousResearch/hermes-agent/archive/a621729d24a1eea55dc09578c47797f901c99b8c.tar.gz",
+      "hash": "sha256-zklOOI3YvglTj9ZLNzwJ1ti9a0cGEHFfqeG8J/CPYQU="
     },
     "ideaverse": {
       "type": "Git",
@@ -192,9 +192,9 @@
       },
       "branch": "main",
       "submodules": false,
-      "revision": "ed78f78388f2bcea00f5edd0b27bab753723c343",
-      "url": "https://github.com/numtide/llm-agents.nix/archive/ed78f78388f2bcea00f5edd0b27bab753723c343.tar.gz",
-      "hash": "sha256-euPmSl9HzbTktN83I1EbJvMkzqQ0TcB/Cq46bx2VS3s="
+      "revision": "b4395da61243d9e08fbcbca904c1907e5f12142d",
+      "url": "https://github.com/numtide/llm-agents.nix/archive/b4395da61243d9e08fbcbca904c1907e5f12142d.tar.gz",
+      "hash": "sha256-BKUyURWq3cfBdaL4L/A/iYy6rEbAyzCabeNND4WYFEQ="
     },
     "llm-wiki": {
       "type": "GitRelease",
@@ -221,9 +221,9 @@
       },
       "branch": "main",
       "submodules": false,
-      "revision": "bbadaa631c37af594e5a05c9cefacd9956136b18",
-      "url": "https://github.com/mattpocock/skills/archive/bbadaa631c37af594e5a05c9cefacd9956136b18.tar.gz",
-      "hash": "sha256-Y+tDX8bKHQ5hGp0R+DSmF2qs8r2tdBg/f4SA9kSeAm4="
+      "revision": "72188b29f453b07d5759c56e303e1542cb1cea92",
+      "url": "https://github.com/mattpocock/skills/archive/72188b29f453b07d5759c56e303e1542cb1cea92.tar.gz",
+      "hash": "sha256-mdL7fHxpnChjBxbqMhaVFLDOl2fFvxrkH5nudCISols="
     },
     "mnw": {
       "type": "Git",
@@ -259,9 +259,9 @@
       },
       "branch": "master",
       "submodules": false,
-      "revision": "83d194ba214c9d879b55581907adf571304257ab",
-      "url": "https://github.com/nix-community/neovim-nightly-overlay/archive/83d194ba214c9d879b55581907adf571304257ab.tar.gz",
-      "hash": "sha256-tsfmXF7kxOPU3+QqGlwWrWDOsE9cOH3FEFH+duytvWw="
+      "revision": "9d6d78d35b025d0f5b93a8955198f24b6499f29f",
+      "url": "https://github.com/nix-community/neovim-nightly-overlay/archive/9d6d78d35b025d0f5b93a8955198f24b6499f29f.tar.gz",
+      "hash": "sha256-Wn0X2mh7VWEzIdw7RjuDiby3PDkQhhD3Pi3M7IJsXeA="
     },
     "nix-maid": {
       "type": "Git",
@@ -286,9 +286,9 @@
       },
       "branch": "main",
       "submodules": false,
-      "revision": "dd4d2130b3e1df56837b11a9be025fcd2774030c",
-      "url": "https://github.com/birdeehub/nix-wrapper-modules/archive/dd4d2130b3e1df56837b11a9be025fcd2774030c.tar.gz",
-      "hash": "sha256-F6ZSjFLSS6F3vv71/fIr7PLxQQZHuEcCIVBYDfIis2I="
+      "revision": "435c4e34a9408a7d07dc9704f92ebea82b17862f",
+      "url": "https://github.com/birdeehub/nix-wrapper-modules/archive/435c4e34a9408a7d07dc9704f92ebea82b17862f.tar.gz",
+      "hash": "sha256-pXv3E8ei4Hsd1l3NottmyyRiLNwCrBXjzN39jmhu2Ms="
     },
     "nixpkgs": {
       "type": "Git",
@@ -299,9 +299,9 @@
       },
       "branch": "nixos-26.11",
       "submodules": false,
-      "revision": "8ffbc60b79e394393670d18a3c9a6b3d72aac6eb",
-      "url": "https://github.com/nixos/nixpkgs/archive/8ffbc60b79e394393670d18a3c9a6b3d72aac6eb.tar.gz",
-      "hash": "sha256-gxzydX7Fzv05DYABur5VB/qZtNrj6lEris2qdD2IuaE="
+      "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade",
+      "url": "https://github.com/nixos/nixpkgs/archive/dd3cfcafd3168dacca0c76edcb40f60247041ade.tar.gz",
+      "hash": "sha256-T8KUB70oTLD9fjeCP0yS2gNVD4FiVTParnFUtZy42oI="
     },
     "nixpkgs-unstable": {
       "type": "Git",
@@ -312,9 +312,9 @@
       },
       "branch": "nixos-unstable",
       "submodules": false,
-      "revision": "2786a2a72088ecf32aea5b3ec52099e6a7cff78f",
-      "url": "https://github.com/nixos/nixpkgs/archive/2786a2a72088ecf32aea5b3ec52099e6a7cff78f.tar.gz",
-      "hash": "sha256-f/VVvxf5RsQgWVhUtefoca5ktVg0DA2bnkMOcmSnozo="
+      "revision": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
+      "url": "https://github.com/nixos/nixpkgs/archive/c555305170f8bdcc9d420912c04cdf3d6d61d08c.tar.gz",
+      "hash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io="
     },
     "noshell": {
       "type": "Git",
@@ -352,15 +352,15 @@
       },
       "branch": "master",
       "submodules": false,
-      "revision": "c72c4687083db82348baa03a7d57cb6963245f44",
-      "url": "https://github.com/paperclipai/paperclip/archive/c72c4687083db82348baa03a7d57cb6963245f44.tar.gz",
-      "hash": "sha256-vluelSdCt4xgIRtnctuO8Tecg/3jmfSfQ0FzFEE5R1E="
+      "revision": "7838a12f5c33843cb3837657d117ee1624e098b9",
+      "url": "https://github.com/paperclipai/paperclip/archive/7838a12f5c33843cb3837657d117ee1624e098b9.tar.gz",
+      "hash": "sha256-S822PMkQhEoe0mxT8RXef0rId0HOXi+i9nuU3hSJC7Y="
     },
     "rex": {
       "type": "Url",
-      "url": "https://pkgs.superlogical.com/rex/nix/preview/0.1.0-preview.25.tar.gz",
+      "url": "https://pkgs.superlogical.com/rex/nix/preview/1.0.1-preview.1.tar.gz",
       "unpack": true,
-      "hash": "sha256-q+hfY4e/AtTHOuH8tom0GDmay7Jta+WrpZnGmQoKKuA="
+      "hash": "sha256-7YDNiDH3vH76s7b2/gEc3xxwE/7PCCLRVKQFEbDlEYQ="
     },
     "sops-nix": {
       "type": "Git",
@@ -371,9 +371,9 @@
       },
       "branch": "master",
       "submodules": false,
-      "revision": "d5abe5e53200ad48254e8e6bd95e6cef94e66577",
-      "url": "https://github.com/Mic92/sops-nix/archive/d5abe5e53200ad48254e8e6bd95e6cef94e66577.tar.gz",
-      "hash": "sha256-2p8/wnENYHU2Z79Ir/rpq+V1sMI9mSD6xGAlvlbVBUY="
+      "revision": "d797e27c9d03344ffafabb8552549441517b04df",
+      "url": "https://github.com/Mic92/sops-nix/archive/d797e27c9d03344ffafabb8552549441517b04df.tar.gz",
+      "hash": "sha256-iTiR9jR4eQz71CPCpaVSbSRzKqRfwcEDDriQ+GNHLio="
     },
     "sparkyfitness": {
       "type": "Git",
@@ -384,9 +384,9 @@
       },
       "branch": "main",
       "submodules": false,
-      "revision": "5a0b44d9b5d74f56312c1274dc33657af5b055e1",
-      "url": "https://github.com/CodeWithCJ/SparkyFitness/archive/5a0b44d9b5d74f56312c1274dc33657af5b055e1.tar.gz",
-      "hash": "sha256-J/cbYNKZ+sZy5QhZEJ9d3jf6VCtxJq6w03sOXXfxiyQ="
+      "revision": "49080f901e683dab2064361f1c277bf76b565149",
+      "url": "https://github.com/CodeWithCJ/SparkyFitness/archive/49080f901e683dab2064361f1c277bf76b565149.tar.gz",
+      "hash": "sha256-LY91dHgrMPVZyrAwyaUZ6doVcPuPXoY2zzuVBYHy1Hc="
     },
     "whisper-dictation": {
       "type": "Git",
