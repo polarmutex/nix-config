@@ -74,7 +74,8 @@ in {
       self.nixosModules.bifrost-service
       self.nixosModules.forgejo-service
       self.nixosModules.hermes-agent-service
-      self.nixosModules.hindsight-service
+      # self.nixosModules.hindsight-service
+      self.nixosModules.honcho-service
       self.nixosModules.miniflux-service
       # self.nixosModules.paperclip-service
       self.nixosModules.obsidian-xvfb-service
@@ -119,13 +120,13 @@ in {
           [ "$(id -un)" = hermes ] && exec "$hermes" "$@"
           exec sudo -iu hermes "$hermes" "$@"
         ''))
-        (writeShellScriptBin "hindsight-codex-login" ''
-          set -e
-          sudo -u hindsight mkdir -p ${config.services.hindsight.environment.CODEX_HOME}
-          sudo -u hindsight env CODEX_HOME=${config.services.hindsight.environment.CODEX_HOME} \
-            ${lib.getExe inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.codex} login --device-auth
-          sudo systemctl restart hindsight
-        '')
+        # (writeShellScriptBin "hindsight-codex-login" ''
+        #   set -e
+        #   sudo -u hindsight mkdir -p ${config.services.hindsight.environment.CODEX_HOME}
+        #   sudo -u hindsight env CODEX_HOME=${config.services.hindsight.environment.CODEX_HOME} \
+        #     ${lib.getExe inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.codex} login --device-auth
+        #   sudo systemctl restart hindsight
+        # '')
         inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.herdr
         inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.herdr-core
         unstable.dix
@@ -196,6 +197,35 @@ in {
         # backend log in as hermes too: hermes locks cron/state to owner-only modes.
         # ChatGPT subscription; log in once with `hermes auth add openai-codex`.
         settings.model.provider = "openai-codex";
+
+        # Memory in Honcho's `personal` workspace (shared with Claude Code), as
+        # polar talking to hermes; every gateway user (Telegram etc.) is polar.
+        # The key is HONCHO_API_KEY in hermesEnv, a workspace-scoped JWT:
+        # `honcho-admin scripts/generate_jwt.py --workspace personal --print-only`.
+        # The plugin itself is linked in below.
+        settings.memory.provider = "honcho";
+        hermesHomeFiles."honcho.json" = builtins.toJSON {
+          hosts.hermes = {
+            baseUrl = "http://127.0.0.1:${toString config.services.honcho.port}";
+            workspace = "personal";
+            peerName = "polar";
+            aiPeer = "hermes";
+            pinUserPeer = true;
+            schemaVersion = 2;
+          };
+        };
+        # The plugin's one dependency, the Honcho Python SDK, from the same
+        # pinned source as the server. httpx/pydantic/certifi come from Hermes.
+        extraPythonPackages = [
+          (config.services.hermes-agent.package.python.pkgs.buildPythonPackage {
+            pname = "honcho-ai";
+            version = "2.11.0";
+            pyproject = true;
+            src = "${config.services.honcho.src}/sdks/python";
+            build-system = with config.services.hermes-agent.package.python.pkgs; [setuptools wheel];
+            dontCheckRuntimeDeps = true;
+          })
+        ];
       };
 
       tailscale.authKeyFile = config.sops.secrets.tailscaleAuthKey.path;
@@ -317,7 +347,12 @@ in {
         };
         # HINDSIGHT_API_TENANT_API_KEY (what clients send as their bearer
         # token), HINDSIGHT_CP_ACCESS_KEY (the web UI's login)
-        hindsightEnv = {
+        # hindsightEnv = {
+        #   mode = "0400";
+        #   owner = "root";
+        # };
+        # LLM_OPENAI_API_KEY (a Bifrost virtual key), AUTH_JWT_SECRET
+        honchoEnv = {
           mode = "0400";
           owner = "root";
         };
@@ -391,50 +426,91 @@ in {
       "--https=443 http://${config.services.bifrost.host}:${toString config.services.bifrost.port}"
     ];
 
-    # Hindsight (svc:memory, https://memory.taile84901.ts.net) is tailnet-only:
-    # the web UI at /, REST (/v1) and MCP (/mcp) beside it. REST and MCP need
-    # HINDSIGHT_API_TENANT_API_KEY as a bearer token. The LLM runs on the
-    # ChatGPT plan through a Codex login of hindsight's own (refresh tokens
-    # rotate, so it can't share hermes'); log in once with
-    # `hindsight-codex-login`. Codex can't do embeddings without API billing, so
-    # those run locally, as does reranking: Hindsight's own hs-embed-1 and
-    # hs-rerank-1 through ONNX Runtime, on CPU. Changing the embeddings model
-    # later needs `hindsight-admin reembed`.
-    # Needs svc:memory defined/approved in the Tailscale admin console.
-    services.hindsight = {
-      environmentFile = config.sops.secrets.hindsightEnv.path;
-      environment = {
-        HINDSIGHT_API_TENANT_EXTENSION = "hindsight_api.extensions.builtin.tenant:ApiKeyTenantExtension";
-        CODEX_HOME = "/var/lib/hindsight/codex";
-        HINDSIGHT_API_LLM_PROVIDER = "openai-codex";
-        HINDSIGHT_API_LLM_MODEL = "gpt-6-luna";
-        HINDSIGHT_API_EMBEDDINGS_PROVIDER = "onnx";
-        HINDSIGHT_API_EMBEDDINGS_ONNX_MODEL_ID = "hindsight-ai/hs-embed-1";
-        HINDSIGHT_API_EMBEDDINGS_ONNX_DIMENSIONS = "384";
-        # Mean pooling and normalizing (the defaults) match the model; it takes
-        # no E5-style prefixes.
-        HINDSIGHT_API_EMBEDDINGS_ONNX_QUERY_PREFIX = "";
-        HINDSIGHT_API_EMBEDDINGS_ONNX_PASSAGE_PREFIX = "";
-        # Default 512 truncates retain's ~3000-character chunks; the model
-        # reads up to 8192.
-        HINDSIGHT_API_EMBEDDINGS_ONNX_MAX_TOKENS = "1024";
-        HINDSIGHT_API_RERANKER_PROVIDER = "onnx";
-        HINDSIGHT_API_RERANKER_ONNX_MODEL_ID = "hindsight-ai/hs-rerank-1";
-        # The default 300 candidates per recall took minutes on this Celeron;
-        # mid/high budgets use the general cap.
-        HINDSIGHT_API_RERANKER_MAX_CANDIDATES = "60";
-        HINDSIGHT_API_RERANKER_MAX_CANDIDATES_LOW = "30";
-      };
+    # # Hindsight (svc:memory, https://memory.taile84901.ts.net) is tailnet-only:
+    # # the web UI at /, REST (/v1) and MCP (/mcp) beside it. REST and MCP need
+    # # HINDSIGHT_API_TENANT_API_KEY as a bearer token. The LLM runs on the
+    # # ChatGPT plan through a Codex login of hindsight's own (refresh tokens
+    # # rotate, so it can't share hermes'); log in once with
+    # # `hindsight-codex-login`. Codex can't do embeddings without API billing, so
+    # # those run locally: Hindsight's own hs-embed-1 through ONNX Runtime, on
+    # # CPU. Changing the embeddings model later needs `hindsight-admin reembed`.
+    # # Needs svc:memory defined/approved in the Tailscale admin console.
+    # services.hindsight = {
+    #   environmentFile = config.sops.secrets.hindsightEnv.path;
+    #   environment = {
+    #     HINDSIGHT_API_TENANT_EXTENSION = "hindsight_api.extensions.builtin.tenant:ApiKeyTenantExtension";
+    #     CODEX_HOME = "/var/lib/hindsight/codex";
+    #     HINDSIGHT_API_LLM_PROVIDER = "openai-codex";
+    #     HINDSIGHT_API_LLM_MODEL = "gpt-6-luna";
+    #     HINDSIGHT_API_EMBEDDINGS_PROVIDER = "onnx";
+    #     HINDSIGHT_API_EMBEDDINGS_ONNX_MODEL_ID = "hindsight-ai/hs-embed-1";
+    #     HINDSIGHT_API_EMBEDDINGS_ONNX_DIMENSIONS = "384";
+    #     # Mean pooling and normalizing (the defaults) match the model; it takes
+    #     # no E5-style prefixes.
+    #     HINDSIGHT_API_EMBEDDINGS_ONNX_QUERY_PREFIX = "";
+    #     HINDSIGHT_API_EMBEDDINGS_ONNX_PASSAGE_PREFIX = "";
+    #     # Default 512 truncates retain's ~3000-character chunks; the model
+    #     # reads up to 8192.
+    #     HINDSIGHT_API_EMBEDDINGS_ONNX_MAX_TOKENS = "1024";
+    #     # No reranking model: on this Celeron, hs-rerank-1 cost ~0.2-1.5s per
+    #     # candidate (6-80s a recall). RRF merges the retrievers' rankings.
+    #     HINDSIGHT_API_RERANKER_PROVIDER = "rrf";
+    #   };
+    # };
+    # # Skipped (instead of failing activation) until hindsight-codex-login has
+    # # run; the helper restarts it.
+    # systemd.services.hindsight.unitConfig.ConditionPathExists = "${config.services.hindsight.environment.CODEX_HOME}/auth.json";
+    # # The web UI at /, the API's own paths routed to it.
+    # systemd.services.hindsight-tailscale-serve = tailscaleServe "svc:memory" (
+    #   ["--https=443 http://127.0.0.1:${toString config.services.hindsight.controlPlanePort}"]
+    #   ++ map (path: "--https=443 --set-path=${path} http://127.0.0.1:${toString config.services.hindsight.port}${path}")
+    #   ["/v1" "/mcp" "/docs" "/openapi.json" "/health"]
+    # );
+
+    # Honcho (svc:memory, https://memory.taile84901.ts.net) is tailnet-only: the
+    # REST API, and the OpenConcho web UI at /ui. Both take JWTs signed by
+    # AUTH_JWT_SECRET as bearer tokens (mint an admin one with
+    # `honcho-admin scripts/generate_jwt.py --admin`). The LLM
+    # and embeddings go through Bifrost's OpenAI-compatible /v1, so the models
+    # are Bifrost's provider/model names and Bifrost needs a provider serving
+    # each. Changing the embeddings model needs a matching VECTOR_DIMENSIONS
+    # and a re-embed. Reuses Hindsight's svc:memory, already approved in the
+    # Tailscale admin console; don't enable both.
+    services.honcho = {
+      environmentFile = config.sops.secrets.honchoEnv.path;
+      environment = let
+        bifrost = "http://${config.services.bifrost.host}:${toString config.services.bifrost.port}/v1";
+        llm = "openai/gpt-5.4-mini";
+        # The transport set explicitly keeps Honcho from stripping the
+        # provider/ prefix Bifrost routes by.
+        model = prefix: {
+          "${prefix}__TRANSPORT" = "openai";
+          "${prefix}__MODEL" = llm;
+        };
+      in
+        {
+          AUTH_USE_AUTH = "true";
+          LLM_OPENAI_BASE_URL = bifrost;
+          EMBEDDING_MODEL_CONFIG__TRANSPORT = "openai";
+          EMBEDDING_MODEL_CONFIG__MODEL = "openai/text-embedding-3-small";
+          EMBEDDING_MODEL_CONFIG__OVERRIDES__BASE_URL = bifrost;
+        }
+        // lib.mergeAttrsList (map model (
+          [
+            "DERIVER_MODEL_CONFIG"
+            "SUMMARY_MODEL_CONFIG"
+            "DREAM_DEDUCTION_MODEL_CONFIG"
+            "DREAM_INDUCTION_MODEL_CONFIG"
+          ]
+          ++ map (level: "DIALECTIC_LEVELS__${level}__MODEL_CONFIG") ["minimal" "low" "medium" "high" "max"]
+        ));
     };
-    # Skipped (instead of failing activation) until hindsight-codex-login has
-    # run; the helper restarts it.
-    systemd.services.hindsight.unitConfig.ConditionPathExists = "${config.services.hindsight.environment.CODEX_HOME}/auth.json";
-    # The web UI at /, the API's own paths routed to it.
-    systemd.services.hindsight-tailscale-serve = tailscaleServe "svc:memory" (
-      ["--https=443 http://127.0.0.1:${toString config.services.hindsight.controlPlanePort}"]
-      ++ map (path: "--https=443 --set-path=${path} http://127.0.0.1:${toString config.services.hindsight.port}${path}")
-      ["/v1" "/mcp" "/docs" "/openapi.json" "/health"]
-    );
+    services.honcho.uiHonchoUrl = "https://memory.taile84901.ts.net";
+    # The API at /, the OpenConcho web UI at /ui.
+    systemd.services.honcho-tailscale-serve = tailscaleServe "svc:memory" [
+      "--https=443 http://127.0.0.1:${toString config.services.honcho.port}"
+      "--https=443 --set-path=/ui http://127.0.0.1:${toString config.services.honcho.uiPort}/ui"
+    ];
 
     # Homepage (svc:home, https://home.taile84901.ts.net) is a tailnet-only
     # dashboard linking the services above. Needs svc:home defined/approved in
@@ -450,7 +526,8 @@ in {
             {"Miniflux" = {href = "https://rss.taile84901.ts.net";};}
             {"SparkyFitness" = {href = "https://fitness.taile84901.ts.net";};}
             {"Bifrost" = {href = "https://litellm.taile84901.ts.net";};}
-            {"Hindsight" = {href = "https://memory.taile84901.ts.net";};}
+            # {"Hindsight" = {href = "https://memory.taile84901.ts.net";};}
+            {"Honcho" = {href = "https://memory.taile84901.ts.net/ui/";};}
           ];
         }
         {
@@ -484,6 +561,11 @@ in {
     ];
     # ProtectSystem=strict leaves /home read-only to the unit otherwise.
     systemd.services.hermes-agent.serviceConfig.ReadWritePaths = ["/home/polar/repos/personal/ideaverse/aios"];
+
+    # Hermes' Honcho memory provider (hermes-plugin-honcho, from the pinned
+    # Honcho source). Linked as plugins/honcho: Hermes finds memory providers
+    # by directory name, which extraPlugins' nix-managed-* links don't match.
+    systemd.tmpfiles.settings.hermes-honcho."${config.services.hermes-agent.stateDir}/.hermes/plugins/honcho"."L+".argument = "${config.services.honcho.src}/hermes-plugin-honcho";
 
     # The public site and umami (whose tracker script visitors' browsers load)
     # go out through a Cloudflare Tunnel: outbound-only, no open ports or ACME.
