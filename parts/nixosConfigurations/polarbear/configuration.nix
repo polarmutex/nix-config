@@ -80,7 +80,11 @@ in {
       pluginDirs = [
         "${pkgs.mattpocock-skills}"
         "${pkgs.obsidian-skills}"
+        "${pkgs.claude-honcho}"
       ];
+      # Honcho on greyhavens. The API key is set with `/honcho setup` and kept
+      # in ~/.honcho/config.json, out of the store.
+      env.HONCHO_BASE_URL = "https://memory.taile84901.ts.net";
     };
 
     wrappers.claude-code-home-assistant = {
