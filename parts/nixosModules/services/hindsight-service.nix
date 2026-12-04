@@ -125,6 +125,18 @@
         };
       };
 
+      # hindsight-admin (reembed, backup, ...) as the service user with the
+      # service's environment and secrets.
+      environment.systemPackages = [
+        (pkgs.writeShellScriptBin "hindsight-admin" ''
+          if [ -t 0 ]; then io=--pty; else io=--pipe; fi
+          exec sudo systemd-run --quiet --wait --collect "$io" --uid=hindsight --gid=hindsight \
+            -p EnvironmentFile=${cfg.environmentFile} \
+            ${lib.concatStringsSep " " (lib.mapAttrsToList (n: v: lib.escapeShellArg "--setenv=${n}=${v}") config.systemd.services.hindsight.environment)} \
+            ${lib.getExe' package "hindsight-admin"} "$@"
+        '')
+      ];
+
       systemd.services.hindsight-control-plane = {
         description = "Hindsight control plane (web UI)";
         wantedBy = ["multi-user.target"];

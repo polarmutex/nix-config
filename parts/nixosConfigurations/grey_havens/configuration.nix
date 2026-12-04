@@ -315,9 +315,8 @@ in {
           mode = "0400";
           owner = "polar";
         };
-        # HINDSIGHT_API_RERANKER_COHERE_API_KEY, HINDSIGHT_API_TENANT_API_KEY
-        # (what clients send as their bearer token), HINDSIGHT_CP_ACCESS_KEY
-        # (the web UI's login)
+        # HINDSIGHT_API_TENANT_API_KEY (what clients send as their bearer
+        # token), HINDSIGHT_CP_ACCESS_KEY (the web UI's login)
         hindsightEnv = {
           mode = "0400";
           owner = "root";
@@ -398,10 +397,10 @@ in {
     # ChatGPT plan through a Codex login of hindsight's own (refresh tokens
     # rotate, so it can't share hermes'); log in once with
     # `hindsight-codex-login`. Codex can't do embeddings without API billing, so
-    # those run locally (ONNX, multilingual-e5-small). Reranking calls Cohere.
-    # The embedding dimension is fixed by the first migration, so changing the
-    # embeddings model later means re-creating the database. Needs svc:memory
-    # defined/approved in the Tailscale admin console.
+    # those run locally, as does reranking: Hindsight's own hs-embed-1 and
+    # hs-rerank-1 through ONNX Runtime, on CPU. Changing the embeddings model
+    # later needs `hindsight-admin reembed`.
+    # Needs svc:memory defined/approved in the Tailscale admin console.
     services.hindsight = {
       environmentFile = config.sops.secrets.hindsightEnv.path;
       environment = {
@@ -410,7 +409,17 @@ in {
         HINDSIGHT_API_LLM_PROVIDER = "openai-codex";
         HINDSIGHT_API_LLM_MODEL = "gpt-6-luna";
         HINDSIGHT_API_EMBEDDINGS_PROVIDER = "onnx";
-        HINDSIGHT_API_RERANKER_PROVIDER = "cohere";
+        HINDSIGHT_API_EMBEDDINGS_ONNX_MODEL_ID = "hindsight-ai/hs-embed-1";
+        HINDSIGHT_API_EMBEDDINGS_ONNX_DIMENSIONS = "384";
+        # Mean pooling and normalizing (the defaults) match the model; it takes
+        # no E5-style prefixes.
+        HINDSIGHT_API_EMBEDDINGS_ONNX_QUERY_PREFIX = "";
+        HINDSIGHT_API_EMBEDDINGS_ONNX_PASSAGE_PREFIX = "";
+        # Default 512 truncates retain's ~3000-character chunks; the model
+        # reads up to 8192.
+        HINDSIGHT_API_EMBEDDINGS_ONNX_MAX_TOKENS = "1024";
+        HINDSIGHT_API_RERANKER_PROVIDER = "onnx";
+        HINDSIGHT_API_RERANKER_ONNX_MODEL_ID = "hindsight-ai/hs-rerank-1";
       };
     };
     # Skipped (instead of failing activation) until hindsight-codex-login has
