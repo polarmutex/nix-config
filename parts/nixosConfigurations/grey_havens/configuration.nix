@@ -74,6 +74,7 @@ in {
       self.nixosModules.bifrost-service
       self.nixosModules.forgejo-service
       self.nixosModules.hermes-agent-service
+      self.nixosModules.hindsight-service
       self.nixosModules.miniflux-service
       # self.nixosModules.paperclip-service
       self.nixosModules.obsidian-xvfb-service
@@ -118,6 +119,13 @@ in {
           [ "$(id -un)" = hermes ] && exec "$hermes" "$@"
           exec sudo -iu hermes "$hermes" "$@"
         ''))
+        (writeShellScriptBin "hindsight-codex-login" ''
+          set -e
+          sudo -u hindsight mkdir -p ${config.services.hindsight.environment.CODEX_HOME}
+          sudo -u hindsight env CODEX_HOME=${config.services.hindsight.environment.CODEX_HOME} \
+            ${lib.getExe inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.codex} login --device-auth
+          sudo systemctl restart hindsight
+        '')
         inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.herdr
         inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.herdr-core
         unstable.dix
@@ -307,6 +315,13 @@ in {
           mode = "0400";
           owner = "polar";
         };
+        # HINDSIGHT_API_RERANKER_COHERE_API_KEY, HINDSIGHT_API_TENANT_API_KEY
+        # (what clients send as their bearer token), HINDSIGHT_CP_ACCESS_KEY
+        # (the web UI's login)
+        hindsightEnv = {
+          mode = "0400";
+          owner = "root";
+        };
       };
     };
 
@@ -377,6 +392,36 @@ in {
       "--https=443 http://${config.services.bifrost.host}:${toString config.services.bifrost.port}"
     ];
 
+    # Hindsight (svc:memory, https://memory.taile84901.ts.net) is tailnet-only:
+    # the web UI at /, REST (/v1) and MCP (/mcp) beside it. REST and MCP need
+    # HINDSIGHT_API_TENANT_API_KEY as a bearer token. The LLM and embeddings run on the ChatGPT plan through a Codex
+    # login of hindsight's own (refresh tokens rotate, so it can't share
+    # hermes'); log in once with `hindsight-codex-login`. Reranking calls Cohere.
+    # The embedding dimension is fixed by the first migration, so changing the
+    # embeddings model later means re-creating the database. Needs svc:memory
+    # defined/approved in the Tailscale admin console.
+    services.hindsight = {
+      environmentFile = config.sops.secrets.hindsightEnv.path;
+      environment = {
+        HINDSIGHT_API_TENANT_EXTENSION = "hindsight_api.extensions.builtin.tenant:ApiKeyTenantExtension";
+        CODEX_HOME = "/var/lib/hindsight/codex";
+        HINDSIGHT_API_LLM_PROVIDER = "openai-codex";
+        HINDSIGHT_API_LLM_MODEL = "gpt-6-luna";
+        HINDSIGHT_API_EMBEDDINGS_PROVIDER = "openai-codex";
+        HINDSIGHT_API_EMBEDDINGS_OPENAI_MODEL = "text-embedding-3-small";
+        HINDSIGHT_API_RERANKER_PROVIDER = "cohere";
+      };
+    };
+    # Skipped (instead of failing activation) until hindsight-codex-login has
+    # run; the helper restarts it.
+    systemd.services.hindsight.unitConfig.ConditionPathExists = "${config.services.hindsight.environment.CODEX_HOME}/auth.json";
+    # The web UI at /, the API's own paths routed to it.
+    systemd.services.hindsight-tailscale-serve = tailscaleServe "svc:memory" (
+      ["--https=443 http://127.0.0.1:${toString config.services.hindsight.controlPlanePort}"]
+      ++ map (path: "--https=443 --set-path=${path} http://127.0.0.1:${toString config.services.hindsight.port}${path}")
+      ["/v1" "/mcp" "/docs" "/openapi.json" "/health"]
+    );
+
     # Homepage (svc:home, https://home.taile84901.ts.net) is a tailnet-only
     # dashboard linking the services above. Needs svc:home defined/approved in
     # the Tailscale admin console.
@@ -391,6 +436,7 @@ in {
             {"Miniflux" = {href = "https://rss.taile84901.ts.net";};}
             {"SparkyFitness" = {href = "https://fitness.taile84901.ts.net";};}
             {"Bifrost" = {href = "https://litellm.taile84901.ts.net";};}
+            {"Hindsight" = {href = "https://memory.taile84901.ts.net";};}
           ];
         }
         {
