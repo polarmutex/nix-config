@@ -388,19 +388,6 @@
       "url": "https://github.com/CodeWithCJ/SparkyFitness/archive/5a0b44d9b5d74f56312c1274dc33657af5b055e1.tar.gz",
       "hash": "sha256-J/cbYNKZ+sZy5QhZEJ9d3jf6VCtxJq6w03sOXXfxiyQ="
     },
-    "website": {
-      "type": "Git",
-      "repository": {
-        "type": "GitHub",
-        "owner": "polarmutex",
-        "repo": "website"
-      },
-      "branch": "dev",
-      "submodules": false,
-      "revision": "4d56cb9a4995c837744baa47b67e4d7300346c58",
-      "url": "https://github.com/polarmutex/website/archive/4d56cb9a4995c837744baa47b67e4d7300346c58.tar.gz",
-      "hash": "sha256-OAqzIB3CL9H2sHHMKXaE9vKt/bVjfu8uhqjsv+/yezw="
-    },
     "whisper-dictation": {
       "type": "Git",
       "repository": {

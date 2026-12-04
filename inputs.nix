@@ -64,6 +64,5 @@ in
       "monolisa-font-flake"
       "beancount-repo"
       "sparkyfitness"
-      "website"
       "gen-luarc"
     ])

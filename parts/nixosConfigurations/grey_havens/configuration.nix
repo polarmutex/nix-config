@@ -68,8 +68,6 @@ in {
       # self.nixosModules.server
       # services
       self.nixosModules.backups-service
-      self.nixosModules.website
-      self.nixosModules.blog-service
       # self.nixosModules.fava-service
       self.nixosModules.bifrost-service
       self.nixosModules.forgejo-service
@@ -542,13 +540,8 @@ in {
       "--https=443 http://127.0.0.1:${toString config.services.homepage-dashboard.listenPort}"
     ];
 
-    # The website lists blog posts via the GitHub API; unauthenticated that's
-    # 60 requests/hour per IP, so hand it GH_TOKEN.
-    sops.templates."polarmutex-website.env".content = "GH_TOKEN=${config.sops.placeholder.githubAuth}";
-    systemd.services.polarmutex-website.serviceConfig.EnvironmentFile = config.sops.templates."polarmutex-website.env".path;
-
     # The Quartz site (ideaverse-public), served by nginx on loopback for the
-    # tunnel below. polarmutex-website above is still enabled but unrouted.
+    # tunnel below.
     services.ideaverse.enable = true;
 
     # Hermes reads the vault through polar's `users` group (files are already

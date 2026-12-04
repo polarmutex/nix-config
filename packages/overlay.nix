@@ -59,7 +59,6 @@ lib: config: inputs': self: let
 
     morgen-mcp = inputs'.MorgenMCP.packages.default;
 
-    polarmutex-website = inputs'.website.packages.default;
   };
 in
   lib.composeManyExtensions [
