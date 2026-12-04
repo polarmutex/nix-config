@@ -25,9 +25,9 @@
       },
       "branch": "main",
       "submodules": false,
-      "revision": "52773f0d13a0c11d0c3ef33c14ab6ecc1c17148b",
-      "url": "https://github.com/nvim-treesitter/nvim-treesitter/archive/52773f0d13a0c11d0c3ef33c14ab6ecc1c17148b.tar.gz",
-      "hash": "sha256-30qOzooNxnslxwWZ1nNo59beAn5FVOCutBNLkvd1uzI="
+      "revision": "d3b72927d068ca6d30a7e2abf2eea660a14414a9",
+      "url": "https://github.com/nvim-treesitter/nvim-treesitter/archive/d3b72927d068ca6d30a7e2abf2eea660a14414a9.tar.gz",
+      "hash": "sha256-PhCJEs5Ewowhc3PLIFFZboab9diuBsUpDCC4DbBZMcY="
     },
     "plenary.nvim": {
       "type": "Git",

@@ -7,12 +7,12 @@
 }:
 stdenv.mkDerivation rec {
   pname = "ccusage";
-  version = "20.0.48";
+  version = "20.1.2";
 
   # Fetch the npm package directly
   src = fetchurl {
     url = "https://registry.npmjs.org/ccusage/-/ccusage-${version}.tgz";
-    hash = "sha256-m6XVcwpjSoeFJ/tVXUoK75n7TcApde5GhWeZxoZeEr0=";
+    hash = "sha256-j2jizcj1bwiHPcJk+aQe3fxhzySBuM8/k5kgE0yQPU8=";
   };
 
   nativeBuildInputs = [makeWrapper];
