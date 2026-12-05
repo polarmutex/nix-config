@@ -113,8 +113,14 @@ in {
         python3
         # Shadows the hermes CLI so other users (polar) run it as the hermes
         # user and reach the running instance; its state is owner-only.
+        # Mirrors the module's effectivePackage (not exposed as an option) so
+        # the CLI gets extraPythonPackages (honcho-ai) like the service does.
         (lib.hiPrio (writeShellScriptBin "hermes" ''
-          hermes=${config.services.hermes-agent.package}/bin/hermes
+          hermes=${with config.services.hermes-agent;
+            package.override (prev: {
+              extraPythonPackages = (prev.extraPythonPackages or []) ++ extraPythonPackages;
+              extraDependencyGroups = (prev.extraDependencyGroups or []) ++ extraDependencyGroups;
+            })}/bin/hermes
           [ "$(id -un)" = hermes ] && exec "$hermes" "$@"
           exec sudo -iu hermes "$hermes" "$@"
         ''))
@@ -188,6 +194,8 @@ in {
       hermes-agent-service = {
         enable = true;
         model = "gpt-5.6-sol";
+        # Merged into $HERMES_HOME/.env at activation (read by CLI and service).
+        secretsFile = config.sops.secrets.hermesEnv.path;
       };
       hermes-agent = {
         # Runs as its own `hermes` user (module default) so it only sees the
@@ -198,20 +206,13 @@ in {
 
         # Memory in Honcho's `personal` workspace (shared with Claude Code), as
         # polar talking to hermes; every gateway user (Telegram etc.) is polar.
-        # The key is HONCHO_API_KEY in hermesEnv, a workspace-scoped JWT:
+        # honcho.json is the sops template hermes-honcho.json below. The plugin
+        # sends a placeholder key to local URLs unless apiKey is set there, so
+        # HONCHO_API_KEY in the environment is ignored. The key is a
+        # workspace-scoped JWT:
         # `honcho-admin scripts/generate_jwt.py --workspace personal --print-only`.
         # The plugin itself is linked in below.
         settings.memory.provider = "honcho";
-        hermesHomeFiles."honcho.json" = builtins.toJSON {
-          hosts.hermes = {
-            baseUrl = "http://127.0.0.1:${toString config.services.honcho.port}";
-            workspace = "personal";
-            peerName = "polar";
-            aiPeer = "hermes";
-            pinUserPeer = true;
-            schemaVersion = 2;
-          };
-        };
         # The plugin's one dependency, the Honcho Python SDK, from the same
         # pinned source as the server. httpx/pydantic/certifi come from Hermes.
         extraPythonPackages = [
@@ -353,6 +354,29 @@ in {
         honchoEnv = {
           mode = "0400";
           owner = "root";
+        };
+        # MORGEN_API_KEY, OBSIDIAN_VAULT_PATH
+        hermesEnv = {
+          mode = "0400";
+          owner = "root";
+          restartUnits = ["hermes-agent.service"];
+        };
+        hermesHonchoApiKey = {};
+      };
+      templates."hermes-honcho.json" = {
+        owner = "hermes";
+        path = "${config.services.hermes-agent.stateDir}/.hermes/honcho.json";
+        restartUnits = ["hermes-agent.service"];
+        content = builtins.toJSON {
+          hosts.hermes = {
+            baseUrl = "http://127.0.0.1:${toString config.services.honcho.port}";
+            apiKey = config.sops.placeholder.hermesHonchoApiKey;
+            workspace = "personal";
+            peerName = "polar";
+            aiPeer = "hermes";
+            pinUserPeer = true;
+            schemaVersion = 2;
+          };
         };
       };
     };
