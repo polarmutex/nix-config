@@ -6,12 +6,11 @@
     wlib,
     ...
   }: let
-    sources = import ../../../npins;
+    sources = import ../../../.tack;
 
-    # Use mnw's npinsToPlugins which properly transforms npins sources to vim plugins
-    mnwLib = (import sources.mnw).lib;
-    startPlugins = mnwLib.npinsToPlugins pkgs ../../../packages/neovim/start.json;
-    optPlugins = mnwLib.npinsToPlugins pkgs ../../../packages/neovim/opt.json;
+    plugins = import ../../../packages/neovim/plugins.nix;
+    startPlugins = builtins.attrValues plugins.start;
+    optPlugins = builtins.attrValues plugins.opt;
   in {
     imports = [wlib.wrapperModules.neovim];
 
@@ -37,7 +36,7 @@
       hosts.node.nvim-host.enable = true;
       hosts.perl.nvim-host.enable = true;
 
-      # Start plugins (npins) - already a list from mnw.npinsToPlugins
+      # Start plugins (tack `neovim` group)
       specs.start-npins = {
         lazy = false;
         data = startPlugins;
@@ -79,7 +78,7 @@
         ];
       };
 
-      # Opt plugins (npins + blink-cmp)
+      # Opt plugins (tack `neovim` group + blink-cmp)
       specs.opt-npins = {
         lazy = true;
         data = [pkgs.blink-cmp] ++ optPlugins;

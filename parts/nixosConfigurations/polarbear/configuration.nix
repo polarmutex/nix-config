@@ -4,7 +4,7 @@
   withSystem,
   ...
 }: let
-  sources = import ../../../npins;
+  sources = import ../../../.tack;
   evalConfig = import "${sources.nixpkgs}/nixos/lib/eval-config.nix";
   system = "x86_64-linux";
 in {
@@ -261,7 +261,7 @@ in {
       unstable.libreoffice
       netscanner
       nix-diff
-      unstable.npins
+      unstable.tack
       pkgs.obsidian-polar
       peek
       poppler-utils

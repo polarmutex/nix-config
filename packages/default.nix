@@ -11,7 +11,7 @@
     ...
   }: {
     _module.args.pkgs = let
-      sources = import ../npins;
+      sources = import ../.tack;
 
       # Overlay to add wrapper packages to pkgs
       wrappersOverlay = final: prev: {

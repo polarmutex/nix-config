@@ -1,12 +1,13 @@
 # PolarMutex Nix Config
 
-Personal NixOS and home-manager configuration managed as a flake.
+Personal NixOS and home-manager configuration. No flake: `default.nix` evaluates flake-parts
+modules with inputs pinned by [tack](https://github.com/manic-systems/tack).
 
 ## Structure
 
 ```
 .
-├── flake.nix              # Flake inputs and outputs (flake-parts based)
+├── default.nix            # Entry point: flake-parts outputs from tack pins
 ├── parts/                 # Flake-parts modules (nixosConfigurations, homeConfigurations, etc.)
 ├── hosts/                 # Per-host NixOS configurations
 │   ├── macbook-air-24/
@@ -18,7 +19,7 @@ Personal NixOS and home-manager configuration managed as a flake.
 │   └── nixos/             # System modules: hyprland, display-manager, etc.
 ├── packages/              # Custom packages: neovim, MCP tools, claude utilities, etc.
 ├── secrets/               # sops-nix encrypted secrets
-├── npins/                 # Pinned sources (npins)
+├── .tack/                 # Pinned inputs (tack); neovim plugins are the `neovim` group
 └── justfile               # Common tasks (update-public, update-private, new-nvim-plugin)
 ```
 
@@ -26,7 +27,8 @@ Personal NixOS and home-manager configuration managed as a flake.
 
 **NixOS (switch current host):**
 ```bash
-sudo nixos-rebuild switch --flake .#
+nh os switch -f . nixosConfigurations.$(hostname)
+# or: sudo nixos-rebuild switch -f . -A nixosConfigurations.$(hostname)
 ```
 
 **Home-manager:**
@@ -65,8 +67,8 @@ just update-all
 # Garbage collect (removes generations older than 7 days)
 make gc
 
-# Check flake
-nix flake check
+# Evaluate every host
+just eval-all
 
 # View generation history
 make history
@@ -74,20 +76,20 @@ make history
 
 ## Key Tools & Inputs
 
-- **flake-parts** — modular flake output composition
+- **flake-parts** — modular output composition (used without flakes)
 - **home-manager** — user environment management
 - **nix-darwin** — macOS support
 - **sops-nix** — secrets management
 - **nh** — remote NixOS deployment (`just deploy-polarvortex`)
 - **disko** — declarative disk partitioning
-- **npins** — pinned non-flake sources
+- **tack** — input pinning (`.tack/pins.toml`, `tack update`)
 - **helix / zed / ghostty / tmux** — editor and terminal setup
 - **MorgenMCP, context7-mcp, github-mcp** — MCP server packages
 
 ## nix-direnv
 
 ```bash
-echo "use flake" >> .envrc && direnv allow
+echo "use nix shell.nix" >> .envrc && direnv allow
 ```
 
 ## Inspiration

@@ -7,11 +7,11 @@
   pnpmConfigHook,
   makeWrapper,
 }: let
-  sources = import ../../npins;
+  sources = import ../../.tack;
 in
   stdenv.mkDerivation rec {
     pname = "paperclip";
-    version = "unstable-${lib.substring 0 8 sources.paperclip.revision}";
+    version = "unstable-${lib.substring 0 8 sources._meta.paperclip.rev}";
 
     src = sources.paperclip;
 

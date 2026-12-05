@@ -13,7 +13,7 @@ on:
         # Run every Friday at 4:17 AM EST / 5:17 AM EDT (cron is always UTC; off-minute avoids top-of-hour congestion)
         - cron: "17 9 * * 5"
 
-run-name: Update npins inputs
+run-name: Update tack pins
 
 permissions:
     contents: write
@@ -72,13 +72,9 @@ jobs:
                   FORGEJO_TOKEN: ${{ secrets.FORGEJO_TOKEN }}
               run: |
                   # ideaverse, monolisa-font-flake and beancount are pinned as
-                  # ssh://git@git.taile84901.ts.net/...; git (and so npins and
-                  # Nix) applies this rewrite.
+                  # ssh://git@git.taile84901.ts.net/...; Nix fetches them with
+                  # git, which applies this rewrite.
                   git config --global url."https://oauth2:${FORGEJO_TOKEN}@git.taile84901.ts.net/".insteadOf "ssh://git@git.taile84901.ts.net/"
-                  # nix-prefetch-git (used by npins for changed Git pins) sets
-                  # HOME=/homeless-shelter; pin the global config path so the
-                  # rewrite still applies.
-                  echo "GIT_CONFIG_GLOBAL=$HOME/.gitconfig" >> "$GITHUB_ENV"
 
             - name: Install Nix
               uses: cachix/install-nix-action@v32
@@ -94,90 +90,39 @@ jobs:
                   git config --local user.name "${{ env.GIT_USERNAME }}"
 
             - name: Capture versions before update
-              id: capture-before
               run: |
-                  # Capture npins sources before update
-                  echo "Capturing current npins state..."
-                  jq -r '.pins | to_entries[] | "\(.key)=\(.value.revision // .value.version // "unknown")"' npins/sources.json > /tmp/before-npins.txt
+                  # pin=tag/rev for every tack pin (neovim plugins included)
+                  jq -r 'del(."$declared") | to_entries[] | "\(.key)=\(.value.tag // .value.rev // .value.narHash // "unknown")"' .tack/pins.lock.json > /tmp/before-pins.txt
 
-                  # Capture neovim plugins before update
-                  if [ -f packages/neovim/start.json ]; then
-                    jq -r '.pins | to_entries[] | "\(.key)=\(.value.revision // .value.version // "unknown")"' packages/neovim/start.json > /tmp/before-neovim-start.txt
-                  fi
-
-                  if [ -f packages/neovim/opt.json ]; then
-                    jq -r '.pins | to_entries[] | "\(.key)=\(.value.revision // .value.version // "unknown")"' packages/neovim/opt.json > /tmp/before-neovim-opt.txt
-                  fi
-
-                  echo "Current state captured"
-
-            - name: Update all npins in parallel
-              id: npins-update
+            - name: Update tack pins
+              id: pins-update
               timeout-minutes: 10
+              env:
+                  GITHUB_TOKEN: ${{ secrets.PAT }}
               run: |
-                  echo "Updating all npins sources in parallel..."
+                  # A failed pin (e.g. a private forge pin tack can't reach) keeps its
+                  # old lock; the rest still update.
+                  nix run nixpkgs#tack -- update || echo "::warning::some tack pins failed to update"
 
-                  # Upgrade lock file formats before updating
-                  nix run nixpkgs#npins -- upgrade
-                  nix run nixpkgs#npins -- --lock-file packages/neovim/start.json upgrade
-                  nix run nixpkgs#npins -- --lock-file packages/neovim/opt.json upgrade
-
-                  # Update root npins in background
-                  (
-                    echo "Updating root npins sources..."
-                    nix run nixpkgs#npins -- update
-                    # rex: npins can't follow its Link rel="immutable" header, so re-pin manually
-                    rex_url=$(curl -fsSI https://pkgs.superlogical.com/rex/nix/preview.tar.gz \
-                      | sed -n 's/^link: <\([^>]*\)>; *rel="immutable".*/\1/Ip' | tr -d '\r')
-                    if [ -n "$rex_url" ]; then
-                      nix run nixpkgs#npins -- add tarball --name rex "$rex_url"
-                    else
-                      echo "::warning::rex: no immutable Link header, skipping"
-                    fi
-                  ) &
-                  PID1=$!
-
-                  # Update neovim start plugins in background
-                  (
-                    echo "Updating neovim start plugins..."
-                    nix run nixpkgs#npins -- --lock-file packages/neovim/start.json update -f 2>&1 | { grep '.*Changes:$\|.*url:.*' || true; }
-                  ) &
-                  PID2=$!
-
-                  # Update neovim opt plugins in background
-                  (
-                    echo "Updating neovim opt plugins..."
-                    nix run nixpkgs#npins -- --lock-file packages/neovim/opt.json update -f 2>&1 | { grep '.*Changes:$\|.*url:.*' || true; }
-                  ) &
-                  PID3=$!
-
-                  # Wait for all to complete
-                  wait $PID1
-                  wait $PID2
-                  wait $PID3
-                  echo "All npins updates completed"
-
-                  # Check what was updated
-                  NPINS_UPDATED=false
-                  NEOVIM_START_UPDATED=false
-                  NEOVIM_OPT_UPDATED=false
-
-                  if ! git diff --quiet npins/sources.json; then
-                    NPINS_UPDATED=true
+                  # rex: tack can't follow its Link rel="immutable" header, so re-pin manually
+                  rex_url=$(curl -fsSI https://pkgs.superlogical.com/rex/nix/preview.tar.gz \
+                    | sed -n 's/^link: <\([^>]*\)>; *rel="immutable".*/\1/Ip' | tr -d '\r')
+                  if [ -n "$rex_url" ]; then
+                    sed -i "/^\[inputs.rex\]/,/^\$/s|^url = .*|url = \"$rex_url\"|" .tack/pins.toml
+                    nix run nixpkgs#tack -- update rex
+                  else
+                    echo "::warning::rex: no immutable Link header, skipping"
                   fi
 
-                  if ! git diff --quiet packages/neovim/start.json; then
-                    NEOVIM_START_UPDATED=true
-                  fi
+                  # Neovim plugins are the tack `neovim` group; list them for the changelog
+                  nix eval --impure --raw --expr \
+                    'let m = (import ./.tack)._meta; in builtins.concatStringsSep "\n" (builtins.filter (n: (m.${n}.group or null) == "neovim") (builtins.attrNames m))' > /tmp/neovim-pins.txt
 
-                  if ! git diff --quiet packages/neovim/opt.json; then
-                    NEOVIM_OPT_UPDATED=true
+                  if git diff --quiet .tack/; then
+                    echo "updated=false" >> "$GITHUB_OUTPUT"
+                  else
+                    echo "updated=true" >> "$GITHUB_OUTPUT"
                   fi
-
-                  # Set outputs
-                  echo "updated=$NPINS_UPDATED" >> "$GITHUB_OUTPUT"
-                  echo "neovim-start-updated=$NEOVIM_START_UPDATED" >> "$GITHUB_OUTPUT"
-                  echo "neovim-opt-updated=$NEOVIM_OPT_UPDATED" >> "$GITHUB_OUTPUT"
 
             - name: Update custom packages with nix-update
               id: nix-update
@@ -198,9 +143,8 @@ jobs:
                   # Initialize tracking file
                   > /tmp/nix-update-changes.txt
 
-                  # nix-update evaluates via read-only `nix-instantiate --eval`, which can't create the
-                  # store copy that nix-wrapper-modules' default.nix imports from; a normal eval creates it first
-                  nix eval --raw .#blink-cmp.version
+                  # nix-update evaluates via read-only `nix-instantiate --eval`, which can't fetch tack
+                  # pins or create the store copy nix-wrapper-modules imports from; a normal eval does it first
 
                   # Update each package
                   for pkg in "${PACKAGES[@]}"; do
@@ -219,8 +163,10 @@ jobs:
                     BEFORE_VERSION=$(grep -m1 'version = ' "$PKG_FILE" | sed 's/.*"\(.*\)".*/\1/' || echo "unknown")
                     BEFORE_REV=$(grep -m1 'rev = ' "$PKG_FILE" | sed 's/.*"\(.*\)".*/\1/' || echo "")
 
-                    # Run nix-update (flake mode, update only, no build)
-                    if nix run nixpkgs#nix-update -- --flake "$pkg" 2>&1 | tee -a /tmp/nix-update-log.txt; then
+                    nix eval --raw -f . "packages.x86_64-linux.$pkg.drvPath" >/dev/null || true
+
+                    # Run nix-update (update only, no build)
+                    if nix run nixpkgs#nix-update -- "packages.x86_64-linux.$pkg" 2>&1 | tee -a /tmp/nix-update-log.txt; then
                       # Capture after version
                       AFTER_VERSION=$(grep -m1 'version = ' "$PKG_FILE" | sed 's/.*"\(.*\)".*/\1/' || echo "unknown")
                       AFTER_REV=$(grep -m1 'rev = ' "$PKG_FILE" | sed 's/.*"\(.*\)".*/\1/' || echo "")
@@ -345,21 +291,9 @@ jobs:
                   echo "has_changes=true" >> "$GITHUB_OUTPUT"
 
                   # Determine what was updated
-                  HAS_NPINS=false
-                  HAS_NEOVIM_START=false
-                  HAS_NEOVIM_OPT=false
-                  HAS_NIX_UPDATE=false
-
-                  if ! git diff --quiet npins/sources.json; then
-                    HAS_NPINS=true
-                  fi
-
-                  if ! git diff --quiet packages/neovim/start.json; then
-                    HAS_NEOVIM_START=true
-                  fi
-
-                  if ! git diff --quiet packages/neovim/opt.json; then
-                    HAS_NEOVIM_OPT=true
+                  HAS_PINS=false
+                  if ! git diff --quiet .tack/; then
+                    HAS_PINS=true
                   fi
 
                   HAS_NIX_UPDATE=false
@@ -379,74 +313,40 @@ jobs:
                   COMMIT_BODY=""
 
                   # Initialize change tracking files
-                  > /tmp/npins-changes.txt
-                  > /tmp/neovim-start-changes.txt
-                  > /tmp/neovim-opt-changes.txt
+                  > /tmp/pins-changes.txt
+                  > /tmp/neovim-changes.txt
 
-                  # Add npins changes if present
-                  if [ "$HAS_NPINS" = true ]; then
-                    COMMIT_BODY="${COMMIT_BODY}Updated npins sources:\n\n"
-
-                    # Capture after state and compare
-                    jq -r '.pins | to_entries[] | "\(.key)=\(.value.revision // .value.version // "unknown")"' npins/sources.json > /tmp/after-npins.txt
+                  # Add tack pin changes if present, neovim plugins separately
+                  if [ "$HAS_PINS" = true ]; then
+                    jq -r 'del(."$declared") | to_entries[] | "\(.key)=\(.value.tag // .value.rev // .value.narHash // "unknown")"' .tack/pins.lock.json > /tmp/after-pins.txt
 
                     while IFS='=' read -r pkg after_ver; do
-                      before_ver=$(grep "^${pkg}=" /tmp/before-npins.txt | cut -d'=' -f2 || echo "new")
+                      before_ver=$(grep "^${pkg}=" /tmp/before-pins.txt | cut -d'=' -f2- || echo "new")
                       if [ "$before_ver" != "$after_ver" ]; then
-                        before_short="${before_ver:0:8}"
-                        after_short="${after_ver:0:8}"
-                        COMMIT_BODY="${COMMIT_BODY}  ${pkg}: ${before_short} -> ${after_short}\n"
-                        echo "  ${pkg}: ${before_short} -> ${after_short}" >> /tmp/npins-changes.txt
+                        line="  ${pkg}: ${before_ver:0:8} -> ${after_ver:0:8}"
+                        if grep -qxF "$pkg" /tmp/neovim-pins.txt; then
+                          echo "$line" >> /tmp/neovim-changes.txt
+                        else
+                          echo "$line" >> /tmp/pins-changes.txt
+                        fi
                       fi
-                    done < /tmp/after-npins.txt
+                    done < /tmp/after-pins.txt
 
-                    COMMIT_BODY="${COMMIT_BODY}\n"
-                    git add npins/sources.json
-                  fi
-
-                  # Add neovim plugin changes if present
-                  if [ "$HAS_NEOVIM_START" = true ] || [ "$HAS_NEOVIM_OPT" = true ]; then
-                    COMMIT_BODY="${COMMIT_BODY}Updated neovim plugins:\n\n"
-
-                    if [ "$HAS_NEOVIM_START" = true ]; then
-                      COMMIT_BODY="${COMMIT_BODY}Start plugins:\n"
-
-                      # Capture after state and compare
-                      jq -r '.pins | to_entries[] | "\(.key)=\(.value.revision // .value.version // "unknown")"' packages/neovim/start.json > /tmp/after-neovim-start.txt
-
-                      while IFS='=' read -r pkg after_ver; do
-                        before_ver=$(grep "^${pkg}=" /tmp/before-neovim-start.txt | cut -d'=' -f2 || echo "new")
-                        if [ "$before_ver" != "$after_ver" ]; then
-                          before_short="${before_ver:0:8}"
-                          after_short="${after_ver:0:8}"
-                          COMMIT_BODY="${COMMIT_BODY}  ${pkg}: ${before_short} -> ${after_short}\n"
-                          echo "  ${pkg}: ${before_short} -> ${after_short}" >> /tmp/neovim-start-changes.txt
-                        fi
-                      done < /tmp/after-neovim-start.txt
-
+                    if [ -s /tmp/pins-changes.txt ]; then
+                      COMMIT_BODY="${COMMIT_BODY}Updated tack pins:\n\n"
+                      while IFS= read -r line; do
+                        COMMIT_BODY="${COMMIT_BODY}${line}\n"
+                      done < /tmp/pins-changes.txt
                       COMMIT_BODY="${COMMIT_BODY}\n"
-                      git add packages/neovim/start.json
                     fi
-
-                    if [ "$HAS_NEOVIM_OPT" = true ]; then
-                      COMMIT_BODY="${COMMIT_BODY}Opt plugins:\n"
-
-                      # Capture after state and compare
-                      jq -r '.pins | to_entries[] | "\(.key)=\(.value.revision // .value.version // "unknown")"' packages/neovim/opt.json > /tmp/after-neovim-opt.txt
-
-                      while IFS='=' read -r pkg after_ver; do
-                        before_ver=$(grep "^${pkg}=" /tmp/before-neovim-opt.txt | cut -d'=' -f2 || echo "new")
-                        if [ "$before_ver" != "$after_ver" ]; then
-                          before_short="${before_ver:0:8}"
-                          after_short="${after_ver:0:8}"
-                          COMMIT_BODY="${COMMIT_BODY}  ${pkg}: ${before_short} -> ${after_short}\n"
-                          echo "  ${pkg}: ${before_short} -> ${after_short}" >> /tmp/neovim-opt-changes.txt
-                        fi
-                      done < /tmp/after-neovim-opt.txt
-
+                    if [ -s /tmp/neovim-changes.txt ]; then
+                      COMMIT_BODY="${COMMIT_BODY}Updated neovim plugins:\n\n"
+                      while IFS= read -r line; do
+                        COMMIT_BODY="${COMMIT_BODY}${line}\n"
+                      done < /tmp/neovim-changes.txt
                       COMMIT_BODY="${COMMIT_BODY}\n"
-                      git add packages/neovim/opt.json
                     fi
+                    git add .tack/
                   fi
 
                   # Add nix-update changes if present
@@ -489,14 +389,8 @@ jobs:
                   {
                     echo "## Update Summary"
                     echo ""
-                    if [ "${{ steps.npins-update.outputs.updated }}" = "true" ]; then
-                      echo "✅ npins sources updated"
-                    fi
-                    if [ "${{ steps.npins-update.outputs.neovim-start-updated }}" = "true" ]; then
-                      echo "✅ Neovim start plugins updated"
-                    fi
-                    if [ "${{ steps.npins-update.outputs.neovim-opt-updated }}" = "true" ]; then
-                      echo "✅ Neovim opt plugins updated"
+                    if [ "${{ steps.pins-update.outputs.updated }}" = "true" ]; then
+                      echo "✅ tack pins updated"
                     fi
                     if [ "${{ steps.custom-script-update.outputs.updated }}" = "true" ]; then
                       echo "✅ Custom packages updated"
@@ -514,15 +408,11 @@ jobs:
             #   run: |
             #       echo "Testing that critical packages still build after updates..."
             #
-            #       # Test flake check first
-            #       echo "Running flake check..."
-            #       nix flake check -L --accept-flake-config
-            #
             #       # Test critical packages with dry-run (fast)
             #       echo "Validating critical packages..."
-            #       nix build .#neovim --dry-run --accept-flake-config
-            #       nix build .#blink-cmp --dry-run --accept-flake-config
-            #       nix build .#context7-mcp --dry-run --accept-flake-config
+            #       nix build -f . packages.x86_64-linux.neovim --dry-run
+            #       nix build -f . packages.x86_64-linux.blink-cmp --dry-run
+            #       nix build -f . packages.x86_64-linux.context7-mcp --dry-run
             #
             #       echo "✅ All validation checks passed"
 
@@ -538,19 +428,9 @@ jobs:
                   ### Updated"
 
                   # Add update checkmarks
-                  if [ "${{ steps.npins-update.outputs.updated }}" = "true" ]; then
+                  if [ "${{ steps.pins-update.outputs.updated }}" = "true" ]; then
                     PR_BODY="${PR_BODY}
-                  - ✅ npins sources"
-                  fi
-
-                  if [ "${{ steps.npins-update.outputs.neovim-start-updated }}" = "true" ]; then
-                    PR_BODY="${PR_BODY}
-                  - ✅ Neovim start plugins"
-                  fi
-
-                  if [ "${{ steps.npins-update.outputs.neovim-opt-updated }}" = "true" ]; then
-                    PR_BODY="${PR_BODY}
-                  - ✅ Neovim opt plugins"
+                  - ✅ tack pins"
                   fi
 
                   if [ "${{ steps.custom-script-update.outputs.updated }}" = "true" ]; then
@@ -561,8 +441,8 @@ jobs:
                   # Add version changes sections
                   CHANGES_ADDED=false
 
-                  # Add npins changes
-                  if [ -f /tmp/npins-changes.txt ] && [ -s /tmp/npins-changes.txt ]; then
+                  # Add tack pin changes
+                  if [ -f /tmp/pins-changes.txt ] && [ -s /tmp/pins-changes.txt ]; then
                     if [ "$CHANGES_ADDED" = false ]; then
                       PR_BODY="${PR_BODY}
 
@@ -571,16 +451,16 @@ jobs:
                     fi
                     PR_BODY="${PR_BODY}
 
-                  #### Npins Sources
+                  #### Tack Pins
                   \`\`\`"
                     PR_BODY="${PR_BODY}
-                  $(cat /tmp/npins-changes.txt)"
+                  $(cat /tmp/pins-changes.txt)"
                     PR_BODY="${PR_BODY}
                   \`\`\`"
                   fi
 
-                  # Add neovim start plugin changes
-                  if [ -f /tmp/neovim-start-changes.txt ] && [ -s /tmp/neovim-start-changes.txt ]; then
+                  # Add neovim plugin changes
+                  if [ -f /tmp/neovim-changes.txt ] && [ -s /tmp/neovim-changes.txt ]; then
                     if [ "$CHANGES_ADDED" = false ]; then
                       PR_BODY="${PR_BODY}
 
@@ -589,28 +469,10 @@ jobs:
                     fi
                     PR_BODY="${PR_BODY}
 
-                  #### Neovim Start Plugins
+                  #### Neovim Plugins
                   \`\`\`"
                     PR_BODY="${PR_BODY}
-                  $(cat /tmp/neovim-start-changes.txt)"
-                    PR_BODY="${PR_BODY}
-                  \`\`\`"
-                  fi
-
-                  # Add neovim opt plugin changes
-                  if [ -f /tmp/neovim-opt-changes.txt ] && [ -s /tmp/neovim-opt-changes.txt ]; then
-                    if [ "$CHANGES_ADDED" = false ]; then
-                      PR_BODY="${PR_BODY}
-
-                  ### Version Changes"
-                      CHANGES_ADDED=true
-                    fi
-                    PR_BODY="${PR_BODY}
-
-                  #### Neovim Opt Plugins
-                  \`\`\`"
-                    PR_BODY="${PR_BODY}
-                  $(cat /tmp/neovim-opt-changes.txt)"
+                  $(cat /tmp/neovim-changes.txt)"
                     PR_BODY="${PR_BODY}
                   \`\`\`"
                   fi

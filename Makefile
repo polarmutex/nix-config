@@ -27,19 +27,19 @@ history:
 	nix profile history --profile /nix/var/nix/profiles/system
 
 switch:
-	sudo nixos-rebuild switch --flake .#
+	sudo nixos-rebuild switch -f . -A nixosConfigurations.$$(hostname)
 
 test:
-	sudo nixos-rebuild test --flake .#
+	sudo nixos-rebuild test -f . -A nixosConfigurations.$$(hostname)
 
 check:
-	nix flake check
+	nix-instantiate --eval --strict -A nixosConfigurations --apply 'builtins.mapAttrs (_: c: c.config.system.build.toplevel.drvPath)'
 
 update:
-	nix flake update
+	tack update
 
 polarbear:
-	sudo nixos-rebuild switch --flake .#polarbear
+	sudo nixos-rebuild switch -f . -A nixosConfigurations.polarbear
 
 blackbear:
 	#sudo nixos-rebuild switch --flake .#blackbear
@@ -142,5 +142,5 @@ vm/copy:
 # have to run vm/copy before.
 vm/switch:
 	ssh $(SSH_OPTIONS) -p$(NIXPORT) $(NIXUSER)@$(NIXADDR) " \
-		sudo nixos-rebuild switch --flake \"/nix-config#${NIXNAME}\" \
+		sudo nixos-rebuild switch -f /nix-config -A nixosConfigurations.${NIXNAME} \
 	"

@@ -2,11 +2,11 @@
   stdenv,
   lib,
 }: let
-  sources = import ../../npins;
+  sources = import ../../.tack;
 in
   stdenv.mkDerivation {
     pname = "obsidian-skills";
-    version = sources.obsidian-skills.revision;
+    version = sources._meta.obsidian-skills.rev;
 
     src = sources.obsidian-skills;
 

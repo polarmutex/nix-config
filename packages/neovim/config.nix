@@ -3,7 +3,7 @@
   pkgs,
   ...
 }: let
-  npinsToPlugins = input: builtins.mapAttrs (_: v: v {inherit pkgs;}) (import ./npins.nix {inherit input;});
+  plugins = import ./plugins.nix;
 in {
   appName = "polar";
 
@@ -40,7 +40,7 @@ in {
       impure = "~/repos/personal/nix-config/main/packages/neovim";
     };
 
-    startAttrs = npinsToPlugins ./start.json;
+    startAttrs = plugins.start;
 
     # start = pkgs.vimPlugins.nvim-treesitter.withAllGrammars.dependencies;
     start =
@@ -79,7 +79,7 @@ in {
       {
         "blink.cmp" = pkgs.blink-cmp;
       }
-      // npinsToPlugins ./opt.json;
+      // plugins.opt;
   };
 
   extraBinPath = builtins.attrValues {

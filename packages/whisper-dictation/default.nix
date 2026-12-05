@@ -11,7 +11,7 @@
   gtk4,
   gobject-introspection,
 }: let
-  sources = import ../../npins;
+  sources = import ../../.tack;
   whisper-cpp' =
     if cudaSupport
     then whisper-cpp.override {inherit cudaSupport cudaPackages;}
@@ -19,7 +19,7 @@
 in
   python312Packages.buildPythonApplication {
     pname = "whisper-dictation";
-    version = "unstable-${lib.substring 0 8 sources.whisper-dictation.revision}";
+    version = "unstable-${lib.substring 0 8 sources._meta.whisper-dictation.rev}";
 
     src = sources.whisper-dictation;
 

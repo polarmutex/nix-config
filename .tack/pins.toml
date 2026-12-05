@@ -1,0 +1,273 @@
+# tack pins: edit by hand or with `tack add` / `tack rm`; `tack update` relocks.
+# Neovim plugins stay on npins (packages/neovim/{start,opt}.json) because mnw reads that format.
+
+[shorturls]
+gh = "github:{path}"
+codeberg = "git+https://codeberg.org/{path}"
+forge = "git+ssh://git@git.taile84901.ts.net/polar/{path}"
+
+[all_follow]
+pyproject-build-systems = "build-system-pkgs"
+systems                 = "default"
+flake-utils             = "flake-utils"
+git-hooks               = ["git-hooks-nix"]
+nixpkgs-lib             = "nixpkgs-lib"
+pyproject-nix           = "pyproject"
+rust-overlay            = "rust-overlay"
+treefmt-nix             = "treefmt-nix"
+uv2nix                  = "uv2nix"
+
+[inputs]
+
+[inputs.beancount-repo]
+url = "forge:beancount/main"
+type = "flake"
+
+[inputs."blink.cmp"]
+url = "gh:saghen/blink.cmp"
+tag = "v{version}"
+type = "fetch"
+
+[inputs.bun2nix]
+url = "gh:nix-community/bun2nix/master"
+type = "flake"
+follows = { nixpkgs = "nixpkgs" }
+
+[inputs.claude-cowork-service]
+url = "gh:patrickjaja/claude-cowork-service/main"
+type = "flake"
+# no flake.lock upstream; it asks for nixos-unstable
+follows = { nixpkgs = "nixpkgs-unstable" }
+omit_inputs = ["flake-utils"] # declared but unused
+
+[inputs.claude-plugins-official]
+url = "gh:anthropics/claude-plugins-official/main"
+type = "fetch"
+
+[inputs.flake-parts]
+url = "gh:hercules-ci/flake-parts/main"
+type = "flake"
+
+[inputs.flakey-profile]
+url = "gh:lf-/flakey-profile/main"
+type = "flake"
+
+[inputs.gen-luarc]
+url = "gh:mrcjkb/nix-gen-luarc-json/main"
+type = "flake"
+
+[inputs.hardware]
+url = "gh:nixos/nixos-hardware/master"
+type = "flake"
+
+[inputs.hermes-agent]
+url = "gh:NousResearch/hermes-agent/main"
+type = "flake"
+
+[inputs.ideaverse]
+url = "forge:ideaverse-public/v5"
+type = "flake"
+follows = { nixpkgs = "nixpkgs" }
+
+[inputs.import-tree]
+url = "gh:vic/import-tree/main"
+type = "fetch"
+
+[inputs.llm-agents]
+url = "gh:numtide/llm-agents.nix/main"
+type = "flake"
+
+[inputs.llm-wiki]
+url = "gh:nvk/llm-wiki"
+tag = "v{version}"
+type = "fetch"
+
+[inputs.mattpocock-skills]
+url = "gh:mattpocock/skills/main"
+type = "fetch"
+
+[inputs.monolisa-font-flake]
+url = "forge:monolisa-font-flake/main"
+type = "flake"
+
+[inputs.MorgenMCP]
+url = "gh:polarmutex/MorgenMCP/main"
+type = "flake"
+follows = { nixpkgs = "nixpkgs" }
+
+[inputs.neovim-nightly]
+url = "gh:nix-community/neovim-nightly-overlay/master"
+type = "fetch"
+
+[inputs.nix-maid]
+url = "codeberg:viperML/nix-maid/master"
+type = "fetch"
+
+[inputs.nix-wrapper-modules]
+url = "gh:birdeehub/nix-wrapper-modules/main"
+type = "fetch"
+
+[inputs.nixpkgs]
+url = "gh:nixos/nixpkgs/nixos-26.11"
+type = "flake"
+
+[inputs.nixpkgs-unstable]
+url = "gh:nixos/nixpkgs/nixos-unstable"
+type = "flake"
+
+[inputs.noshell]
+url = "codeberg:viperML/noshell/master"
+type = "flake"
+
+[inputs.obsidian-skills]
+url = "gh:kepano/obsidian-skills/main"
+type = "fetch"
+
+[inputs.paperclip]
+url = "gh:paperclipai/paperclip/master"
+type = "fetch"
+
+[inputs.rex]
+url = "https://pkgs.superlogical.com/rex/nix/preview/1.0.1-preview.1.tar.gz"
+type = "fetch"
+# a tarball pin; `just update-rex` moves it to the newest preview release
+
+[inputs.sops-nix]
+url = "gh:Mic92/sops-nix/master"
+type = "flake"
+
+[inputs.sparkyfitness]
+url = "gh:CodeWithCJ/SparkyFitness/main"
+type = "flake"
+
+[inputs.whisper-dictation]
+url = "gh:jacopone/whisper-dictation/master"
+type = "fetch"
+
+[inputs.wrapper-manager]
+url = "codeberg:viperML/wrapper-manager/master"
+type = "fetch"
+
+# Neovim plugins, built into the polar neovim wrapper. Which ones load at
+# startup (vs. lazily via lz.n) is listed in packages/neovim/plugins.nix.
+[groups.neovim]
+type = "fetch"
+fetch_mode = "build" # fetched when neovim builds, not at eval
+
+[inputs.neovim."lz.n"]
+url = "gh:lumen-oss/lz.n"
+tag = "v{version}"
+
+[inputs.neovim."nvim-treesitter"]
+url = "gh:nvim-treesitter/nvim-treesitter/main"
+
+[inputs.neovim."plenary.nvim"]
+url = "gh:nvim-lua/plenary.nvim/master"
+
+[inputs.neovim."teide.nvim"]
+url = "gh:serhez/teide.nvim/main"
+
+[inputs.neovim."tokyonight.nvim"]
+url = "gh:folke/tokyonight.nvim"
+tag = "v{version}"
+
+[inputs.neovim."which-key.nvim"]
+url = "gh:folke/which-key.nvim"
+tag = "v{version}"
+
+[inputs.neovim."bufferline.nvim"]
+url = "gh:akinsho/bufferline.nvim/main"
+
+[inputs.neovim."conform.nvim"]
+url = "gh:stevearc/conform.nvim"
+tag = "v{version}"
+
+[inputs.neovim."crates.nvim"]
+url = "gh:Saecki/crates.nvim"
+tag = "v{version}"
+
+[inputs.neovim."edgy.nvim"]
+url = "gh:folke/edgy.nvim"
+tag = "v{version}"
+
+[inputs.neovim."gitsigns.nvim"]
+url = "gh:lewis6991/gitsigns.nvim"
+tag = "v{version}"
+
+[inputs.neovim."lazydev.nvim"]
+url = "gh:folke/lazydev.nvim"
+tag = "v{version}"
+
+[inputs.neovim."lspkind.nvim"]
+url = "gh:onsails/lspkind.nvim/master"
+
+[inputs.neovim."lualine.nvim"]
+url = "gh:nvim-lualine/lualine.nvim/master"
+
+[inputs.neovim."mini.ai"]
+url = "gh:nvim-mini/mini.ai"
+tag = "v{version}"
+
+[inputs.neovim."mini.icons"]
+url = "gh:nvim-mini/mini.icons"
+tag = "v{version}"
+
+[inputs.neovim."mini.pairs"]
+url = "gh:nvim-mini/mini.pairs"
+tag = "v{version}"
+
+[inputs.neovim."neogit"]
+url = "gh:NeogitOrg/neogit"
+tag = "v{version}"
+
+[inputs.neovim."noice.nvim"]
+url = "gh:folke/noice.nvim"
+tag = "v{version}"
+
+[inputs.neovim."none-ls.nvim"]
+url = "gh:nvimtools/none-ls.nvim/main"
+
+[inputs.neovim."nui.nvim"]
+url = "gh:MunifTanjim/nui.nvim"
+tag = "{version}"
+
+[inputs.neovim."nvim-colorizer.lua"]
+url = "gh:catgoose/nvim-colorizer.lua/master"
+
+[inputs.neovim."nvim-lint"]
+url = "gh:mfussenegger/nvim-lint/master"
+
+[inputs.neovim."nvim-lspconfig"]
+url = "gh:neovim/nvim-lspconfig"
+tag = "v{version}"
+
+[inputs.neovim."nvim-notify"]
+url = "gh:rcarriga/nvim-notify"
+tag = "v{version}"
+
+[inputs.neovim."nvim-web-devicons"]
+url = "gh:nvim-tree/nvim-web-devicons"
+tag = "v{version}"
+
+[inputs.neovim."overseer.nvim"]
+url = "gh:stevearc/overseer.nvim"
+tag = "v{version}"
+
+[inputs.neovim."rustaceanvim"]
+url = "gh:mrcjkb/rustaceanvim"
+tag = "v{version}"
+
+[inputs.neovim."snacks.nvim"]
+url = "gh:folke/snacks.nvim"
+tag = "v{version}"
+
+[inputs.neovim."todo-comments.nvim"]
+url = "gh:folke/todo-comments.nvim"
+tag = "v{version}"
+
+[inputs.neovim."trim.nvim"]
+url = "gh:cappyzawa/trim.nvim/master"
+
+[inputs.neovim."trouble.nvim"]
+url = "gh:folke/trouble.nvim"
+tag = "v{version}"

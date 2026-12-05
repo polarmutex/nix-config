@@ -2,11 +2,11 @@
   stdenv,
   lib,
 }: let
-  sources = import ../../npins;
+  sources = import ../../.tack;
 in
   stdenv.mkDerivation {
     pname = "mattpocock-skills";
-    version = sources.mattpocock-skills.revision;
+    version = sources._meta.mattpocock-skills.rev;
 
     src = sources.mattpocock-skills;
 

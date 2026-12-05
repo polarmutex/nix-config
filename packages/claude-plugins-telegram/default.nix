@@ -3,7 +3,7 @@
   bun,
   bun2nix,
 }: let
-  sources = import ../../npins;
+  sources = import ../../.tack;
   src = "${sources.claude-plugins-official}/external_plugins/telegram";
 in
   stdenv.mkDerivation {

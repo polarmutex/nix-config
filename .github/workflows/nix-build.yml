@@ -4,26 +4,24 @@ name:  Nix build
 on:
   pull_request:
     paths:
-      - 'flake.nix'
-      - 'inputs.nix'
+      - 'default.nix'
+      - '.tack/**'
       - 'packages/**'
       - 'modules/**'
       - 'hosts/**'
       - 'parts/**'
-      - 'npins/**'
       - '.github/workflows/nix-build.yml'
   # PR branches are covered by pull_request; push only builds main.
   push:
     branches:
       - main
     paths:
-      - 'flake.nix'
-      - 'inputs.nix'
+      - 'default.nix'
+      - '.tack/**'
       - 'packages/**'
       - 'modules/**'
       - 'hosts/**'
       - 'parts/**'
-      - 'npins/**'
       - '.github/workflows/nix-build.yml'
   workflow_dispatch:
 
@@ -35,8 +33,8 @@ concurrency:
 
 jobs:
 
-  flake-check:
-    name: Flake Check
+  eval-check:
+    name: Eval Check
     if: github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
@@ -62,20 +60,21 @@ jobs:
       with:
         extra_nix_config: |
           auto-optimise-store = true
-          accept-flake-config = true
           access-tokens = github.com=${{ secrets.PAT }}
           experimental-features = nix-command flakes pipe-operators
           max-jobs = auto
-          substituters = https://cache.nixos.org/ https://nix-community.cachix.org https://zed.cachix.org https://cache.nixos-cuda.org
-          trusted-public-keys = cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY= nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs= cosmic.cachix.org-1:Dya9IyXD4xdBehWjrkPv6rtxpmMdRel02smYzA85dPE= zed.cachix.org-1:/pHQ6dpMsAZk2DiP4WCL0p9YDNKWj2Q5FL20bNmw1cU= cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M=
+          substituters = https://cache.nixos.org/ https://nix-community.cachix.org https://zed.cachix.org https://cache.nixos-cuda.org https://cosmic.cachix.org https://cache.numtide.com
+          trusted-public-keys = cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY= nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs= cosmic.cachix.org-1:Dya9IyXD4xdBehWjrkPv6rtxpmMdRel02smYzA85dPE= zed.cachix.org-1:/pHQ6dpMsAZk2DiP4WCL0p9YDNKWj2Q5FL20bNmw1cU= cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M= niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g=
     - uses: cachix/cachix-action@master
       with:
         name: polarmutex
         authToken: '${{ secrets.CACHIX_AUTH_TOKEN }}'
 
-    - name: Run nix flake check
+    - name: Evaluate hosts, packages and dev shell
       run: |
-        nix flake check -L --accept-flake-config
+        nix eval --json -f . nixosConfigurations --apply 'builtins.mapAttrs (_: c: c.config.system.build.toplevel.drvPath)'
+        nix eval --json -f . packages.x86_64-linux --apply 'builtins.mapAttrs (_: p: p.drvPath)' > /dev/null
+        nix eval --raw -f . devShells.x86_64-linux.default.drvPath
 
   checks:
     name: Checks
@@ -118,12 +117,11 @@ jobs:
       with:
         extra_nix_config: |
           auto-optimise-store = true
-          accept-flake-config = true
           access-tokens = github.com=${{ secrets.PAT }}
           experimental-features = nix-command flakes pipe-operators
           max-jobs = auto
-          substituters = https://cache.nixos.org/ https://nix-community.cachix.org https://zed.cachix.org https://cache.nixos-cuda.org
-          trusted-public-keys = cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY= nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs= cosmic.cachix.org-1:Dya9IyXD4xdBehWjrkPv6rtxpmMdRel02smYzA85dPE= zed.cachix.org-1:/pHQ6dpMsAZk2DiP4WCL0p9YDNKWj2Q5FL20bNmw1cU= cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M=
+          substituters = https://cache.nixos.org/ https://nix-community.cachix.org https://zed.cachix.org https://cache.nixos-cuda.org https://cosmic.cachix.org https://cache.numtide.com
+          trusted-public-keys = cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY= nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs= cosmic.cachix.org-1:Dya9IyXD4xdBehWjrkPv6rtxpmMdRel02smYzA85dPE= zed.cachix.org-1:/pHQ6dpMsAZk2DiP4WCL0p9YDNKWj2Q5FL20bNmw1cU= cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M= niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g=
 
     - uses: cachix/cachix-action@master
       with:
@@ -132,7 +130,7 @@ jobs:
 
     - name: Build package
       id: build
-      run: nix build .#${{ matrix.flake_output }} -L  --accept-flake-config
+      run: nix build -f . packages.x86_64-linux.${{ matrix.flake_output }} -L
     - name: Generate build summary
       if: always()
       run: |

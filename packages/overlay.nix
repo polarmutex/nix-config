@@ -5,7 +5,7 @@ lib: config: inputs': self: let
     readDir
     ;
 
-  sources = import ../npins;
+  sources = import ../.tack;
 
   overlayAuto = final: _prev: (
     readDir ./.
@@ -29,15 +29,13 @@ lib: config: inputs': self: let
     #   imported.nix-index-with-db;
 
     luarc-json = let
-      npinsToPlugins = input:
-        builtins.mapAttrs (_: v: v {pkgs = final;})
-        (import ./neovim/npins.nix {inherit input;});
-      pinned-start-plugins = builtins.attrValues (npinsToPlugins ./neovim/start.json);
+      plugins = import ./neovim/plugins.nix;
+      pinned-start-plugins = builtins.attrValues plugins.start;
       pinned-opt-plugins = builtins.attrValues (
         {
           "blink.cmp" = final.blink-cmp;
         }
-        // npinsToPlugins ./neovim/opt.json
+        // plugins.opt
       );
     in
       final.mk-luarc-json {

@@ -1,6 +1,6 @@
 {
   flake.nixosModules.bifrost-service = {pkgs, ...}: let
-    sources = import ../../../npins;
+    sources = import ../../../.tack;
 
     # Peer auth over the Unix socket as the service's DynamicUser `bifrost`.
     pg = {
