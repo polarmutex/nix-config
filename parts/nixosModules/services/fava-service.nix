@@ -9,6 +9,10 @@
     inherit (config.networking) domain;
     cfg = config.services.fava;
 
+    # beancount-repo is a tack fetch pin (no flake.nix); its default.nix
+    # returns flake-shaped outputs.
+    beancountEnv = (import inputs.beancount-repo {}).packages.${pkgs.stdenv.hostPlatform.system}.default;
+
     ledgerSyncScript = pkgs.writeShellScript "ledger-sync" ''
       set -euo pipefail
 
@@ -217,7 +221,7 @@
         wantedBy = ["multi-user.target"];
 
         path = [
-          inputs.beancount-repo.packages.${pkgs.stdenv.hostPlatform.system}.default
+          beancountEnv
         ];
 
         serviceConfig = {
@@ -225,7 +229,7 @@
           User = cfg.user;
           Group = cfg.group;
           ExecStart = ''
-            ${inputs.beancount-repo.packages.${pkgs.stdenv.hostPlatform.system}.default}/bin/fava \
+            ${beancountEnv}/bin/fava \
               --host 127.0.0.1 \
               --port ${toString cfg.fava.port} \
               ${cfg.dataDir}/repo/${cfg.beanFile}

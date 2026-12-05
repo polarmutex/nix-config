@@ -21,7 +21,8 @@ uv2nix                  = "uv2nix"
 
 [inputs.beancount-repo]
 url = "forge:beancount/main"
-type = "flake"
+# no flake.nix; default.nix exposes flake-shaped outputs (import it with {})
+type = "fetch"
 
 [inputs."blink.cmp"]
 url = "gh:saghen/blink.cmp"
