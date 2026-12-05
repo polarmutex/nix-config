@@ -49,7 +49,7 @@
     "overseer.nvim": "github:stevearc/overseer.nvim",
     "paperclip": "github:paperclipai/paperclip/master",
     "plenary.nvim": "github:nvim-lua/plenary.nvim/master",
-    "rex": "https://pkgs.superlogical.com/rex/nix/preview/1.0.1-preview.1.tar.gz",
+    "rex": "https://pkgs.superlogical.com/rex/nix/preview/1.0.2-preview.1.tar.gz",
     "rustaceanvim": "github:mrcjkb/rustaceanvim",
     "snacks.nvim": "github:folke/snacks.nvim",
     "sops-nix": "github:Mic92/sops-nix/master",
@@ -271,9 +271,9 @@
     "type": "github",
     "owner": "NousResearch",
     "repo": "hermes-agent",
-    "rev": "a621729d24a1eea55dc09578c47797f901c99b8c",
-    "narHash": "sha256-zklOOI3YvglTj9ZLNzwJ1ti9a0cGEHFfqeG8J/CPYQU=",
-    "lastModified": 1796414812,
+    "rev": "8e8e16d2ea17ee70d8a57d6558e4a3f4236d50da",
+    "narHash": "sha256-DKbbXCpE7h4EFnshz1n2roiGwmXNd8Skx9lwC1uQ2SE=",
+    "lastModified": 1796438997,
     "public": true
   },
   "ideaverse": {
@@ -316,9 +316,9 @@
     "type": "github",
     "owner": "numtide",
     "repo": "llm-agents.nix",
-    "rev": "b4395da61243d9e08fbcbca904c1907e5f12142d",
-    "narHash": "sha256-BKUyURWq3cfBdaL4L/A/iYy6rEbAyzCabeNND4WYFEQ=",
-    "lastModified": 1796383335,
+    "rev": "23312ae4e156c38d8b4c2a67de6742f2fe48e476",
+    "narHash": "sha256-UJJczvgyZ8asVaZ6R707uzR4IhYbvpIW/c+UsohgnUM=",
+    "lastModified": 1796437228,
     "public": true
   },
   "llm-wiki": {
@@ -689,12 +689,12 @@
     "type": "github",
     "owner": "paperclipai",
     "repo": "paperclip",
-    "rev": "7838a12f5c33843cb3837657d117ee1624e098b9",
-    "narHash": "sha256-S822PMkQhEoe0mxT8RXef0rId0HOXi+i9nuU3hSJC7Y=",
-    "lastModified": 1796414993,
+    "rev": "2d7bb6392dce250e7250c7ce897e8a73605efa68",
+    "narHash": "sha256-a5zK5ST7xtAZ/0IKxLSXjigt0XFw1XQdGUOShId+/xg=",
+    "lastModified": 1796438987,
     "archive": {
-      "hash": "sha256-S6I3lTo13LCEXLdoW+Z3HPT8SBX4Ef9LVt/+U5qCFQU=",
-      "outHash": "sha256-zzBxHaArIiJIryvdQ/WT1wpQCLLtlnH4A08TJIxoaUs="
+      "hash": "sha256-XEOuAAdH2YTjW6q8wBosjTNXQh8L+P2Ot+rR6m68mVc=",
+      "outHash": "sha256-00ChXFx9i8ceMjwhPF0fPJ266KO6YbT9htTAjCO2gY0="
     },
     "public": true
   },
@@ -721,9 +721,9 @@
   },
   "rex": {
     "type": "tarball",
-    "url": "https://pkgs.superlogical.com/rex/nix/preview/1.0.1-preview.1.tar.gz",
-    "narHash": "sha256-7YDNiDH3vH76s7b2/gEc3xxwE/7PCCLRVKQFEbDlEYQ=",
-    "lastModified": 1796316116,
+    "url": "https://pkgs.superlogical.com/rex/nix/preview/1.0.2-preview.1.tar.gz",
+    "narHash": "sha256-2clKKDc1YmU3hYbQj49fTWEk+2gxCmMIo+T5mhurlhI=",
+    "lastModified": 1796426028,
     "archive": null
   },
   "rustaceanvim": {
@@ -769,9 +769,9 @@
     "type": "github",
     "owner": "CodeWithCJ",
     "repo": "SparkyFitness",
-    "rev": "49080f901e683dab2064361f1c277bf76b565149",
-    "narHash": "sha256-LY91dHgrMPVZyrAwyaUZ6doVcPuPXoY2zzuVBYHy1Hc=",
-    "lastModified": 1796409767,
+    "rev": "5ece25d6ff0c4f3320015a95c289dad78bd2cf65",
+    "narHash": "sha256-lENnFpptXL0p7IrqLXCov/iReoVbvtiH/k7Mseg5nEE=",
+    "lastModified": 1796430655,
     "public": true
   },
   "teide.nvim": {
