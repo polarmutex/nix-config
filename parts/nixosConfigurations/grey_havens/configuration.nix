@@ -238,6 +238,12 @@ in {
         # to that vault skill.
         extraPackages = [pkgs.librarian];
         hermesHomeFiles."profiles/librarian/skills/knowledge-management/librarian-workflow/SKILL.md" = "${pkgs.librarian}/share/hermes/librarian-workflow/SKILL.md";
+        # Gate for the hourly librarian cron job (created once with
+        # `hermes -p librarian cron create`, see ideaverse-librarian's
+        # docs/design.md). The default gateway multiplexes profiles, so it
+        # ticks this job too. Copied, not linked: cron scripts must resolve
+        # inside the profile's scripts/.
+        hermesHomeFiles."profiles/librarian/scripts/librarian-scan.sh" = "${pkgs.librarian}/share/hermes/scripts/librarian-scan.sh";
       };
 
       tailscale.authKeyFile = config.sops.secrets.tailscaleAuthKey.path;
