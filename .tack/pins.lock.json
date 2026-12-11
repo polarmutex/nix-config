@@ -15,7 +15,7 @@
     "gen-luarc": "github:mrcjkb/nix-gen-luarc-json/main",
     "gitsigns.nvim": "github:lewis6991/gitsigns.nvim",
     "hardware": "github:nixos/nixos-hardware/master",
-    "hermes-agent": "github:NousResearch/hermes-agent/main",
+    "hermes-agent": "github:NousResearch/hermes-agent",
     "ideaverse": "git+ssh://git@git.taile84901.ts.net/polar/ideaverse-public?ref=v5",
     "import-tree": "github:vic/import-tree/main",
     "lazydev.nvim": "github:folke/lazydev.nvim",
@@ -271,10 +271,12 @@
     "type": "github",
     "owner": "NousResearch",
     "repo": "hermes-agent",
-    "rev": "8e8e16d2ea17ee70d8a57d6558e4a3f4236d50da",
-    "narHash": "sha256-DKbbXCpE7h4EFnshz1n2roiGwmXNd8Skx9lwC1uQ2SE=",
-    "lastModified": 1796438997,
-    "public": true
+    "rev": "2e0157dd930767521e3f9ed1a7f61a7b59a0576d",
+    "narHash": "sha256-DAvIGKmC5QLYesRq8jNy/gkuBkl+O+XkZoCOc0BXlRo=",
+    "lastModified": 1796719243,
+    "public": true,
+    "tag": "v1.0.0",
+    "version": "1.0.0"
   },
   "ideaverse": {
     "type": "git",

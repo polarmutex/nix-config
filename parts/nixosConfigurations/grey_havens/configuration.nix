@@ -204,6 +204,13 @@ in {
         # ChatGPT subscription; log in once with `hermes auth add openai-codex`.
         settings.model.provider = "openai-codex";
 
+        # Upstream's flake never passes a version, so builds report v0.0.0 (and
+        # trip version checks like a profile's hermes_requires). The pin follows
+        # v1.x release tags, and tack records the tag's version.
+        package = inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.default.override {
+          version = sources._meta.hermes-agent.version;
+        };
+
         # Memory in Honcho's `personal` workspace (shared with Claude Code), as
         # polar talking to hermes; every gateway user (Telegram etc.) is polar.
         # honcho.json is the sops template hermes-honcho.json below. The plugin
@@ -225,6 +232,11 @@ in {
             dontCheckRuntimeDeps = true;
           })
         ];
+
+        # The LLM Wiki kit (ideaverse aios/llm-wiki) calls plain `python3`; its
+        # `librarian` Hermes profile and plugin are set up by hand because the
+        # kit's license forbids putting its files in this public repo.
+        extraPackages = [pkgs.python3];
       };
 
       tailscale.authKeyFile = config.sops.secrets.tailscaleAuthKey.path;
@@ -663,8 +675,9 @@ in {
 
         file.home = {
           # Keep syncthing out of the vault's .git directory so it doesn't
-          # race with this host's git-based backup sync.
-          "repos/personal/ideaverse/.stignore".source = pkgs.writeText "ideaverse-stignore" "/.git\n/.obsidian/workspace*.json\n(?d).DS_Store\n";
+          # race with this host's git-based backup sync. LLM Wiki runtime state
+          # (locks, scratch) and bytecode stay per-host.
+          "repos/personal/ideaverse/.stignore".source = pkgs.writeText "ideaverse-stignore" "/.git\n/.obsidian/workspace*.json\n/.obsidian/plugins/snipd-official/data.json\n(?d).DS_Store\n/aios/llm-wiki/.wanderloots-llm-wiki/runtime\n(?d)__pycache__\n";
           "obsidian-headless".source = pkgs.writeShellScript "obsidian-headless" (builtins.readFile ../obsidian-headless.sh);
         };
 

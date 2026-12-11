@@ -62,7 +62,10 @@ url = "gh:nixos/nixos-hardware/master"
 type = "flake"
 
 [inputs.hermes-agent]
-url = "gh:NousResearch/hermes-agent/main"
+# Follow the v1.x semver releases only. Upstream also tags dated builds
+# (v2026.9.24) that a plain v{version} template would rank higher.
+url = "gh:NousResearch/hermes-agent"
+tag = "v1.{version}"
 type = "flake"
 
 [inputs.ideaverse]
