@@ -86,7 +86,7 @@
       inherit (pkgs) ungoogled-chromium;
       inherit (pkgs) zizmor;
       inherit (pkgs) wezterm;
-      inherit (pkgs) zed-editor;
+      inherit (pkgs.unstable) zed-editor;
       profile = inputs.flakey-profile.lib.mkProfile {
         inherit pkgs;
         # Specifies things to pin in the flake registry and in NIX_PATH.

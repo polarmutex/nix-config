@@ -7,7 +7,7 @@
     with lib; {
       # Install Zed editor system-wide
       environment.systemPackages = with pkgs; [
-        zed-editor
+        unstable.zed-editor
         xdg-utils
 
         # Rust development tools
