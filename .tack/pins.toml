@@ -132,7 +132,7 @@ url = "gh:paperclipai/paperclip/master"
 type = "fetch"
 
 [inputs.rex]
-url = "https://pkgs.superlogical.com/rex/nix/preview/1.0.2-preview.1.tar.gz"
+url = "https://pkgs.superlogical.com/rex/nix/preview/1.0.2-preview.3.tar.gz"
 type = "fetch"
 # a tarball pin; `just update-rex` moves it to the newest preview release
 
