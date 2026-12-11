@@ -10,8 +10,10 @@ on:
                 required: false
                 default: true
     schedule:
-        # Run every Friday at 4:17 AM EST / 5:17 AM EDT (cron is always UTC; off-minute avoids top-of-hour congestion)
-        - cron: "17 9 * * 5"
+        # Fri 01:17 UTC = Thu 8:17 PM EST / 9:17 PM EDT. GitHub delays scheduled runs by
+        # up to ~9h, so this lands overnight; greyhavens' update-pins-fallback timer
+        # dispatches it at 7 AM Friday if it still hasn't run.
+        - cron: "17 1 * * 5"
 
 run-name: Update tack pins
 
