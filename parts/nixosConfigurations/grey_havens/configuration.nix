@@ -591,6 +591,41 @@ in {
     # ProtectSystem=strict leaves /home read-only to the unit otherwise.
     systemd.services.hermes-agent.serviceConfig.ReadWritePaths = ["/home/polar/repos/personal/ideaverse/aios"];
 
+    # GitHub runs the weekly update.yml cron (Thu ~8 PM ET) hours late, sometimes
+    # past morning. If no run has started since Thursday 8 PM by Friday 7 AM,
+    # dispatch one; workflow_dispatch starts immediately.
+    systemd.services.update-pins-fallback = {
+      description = "Dispatch nix-config update.yml if the scheduled run hasn't happened";
+      after = ["network-online.target"];
+      wants = ["network-online.target"];
+      environment.HOME = "/tmp";
+      serviceConfig = {
+        Type = "oneshot";
+        DynamicUser = true;
+        PrivateTmp = true;
+        LoadCredential = "github-token:${config.sops.secrets.githubAuth.path}";
+      };
+      script = ''
+        export GH_TOKEN=$(cat "$CREDENTIALS_DIRECTORY/github-token")
+        repo=polarmutex/nix-config
+        since=$(date -u -d "@$(date -d 'last thursday 20:00' +%s)" +%Y-%m-%dT%H:%M:%SZ)
+        runs=$(${lib.getExe pkgs.gh} run list -R "$repo" -w update.yml --created ">=$since" --json databaseId --jq length)
+        if [ "$runs" -gt 0 ]; then
+          echo "update.yml already ran since $since; nothing to do"
+        else
+          echo "no update.yml run since $since; dispatching"
+          ${lib.getExe pkgs.gh} workflow run update.yml -R "$repo" --ref main
+        fi
+      '';
+    };
+    systemd.timers.update-pins-fallback = {
+      wantedBy = ["timers.target"];
+      timerConfig = {
+        OnCalendar = "Fri 07:00"; # time.timeZone is US/Eastern
+        Persistent = true;
+      };
+    };
+
     # Hermes' Honcho memory provider (hermes-plugin-honcho, from the pinned
     # Honcho source). Linked as plugins/honcho: Hermes finds memory providers
     # by directory name, which extraPlugins' nix-managed-* links don't match.
