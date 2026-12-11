@@ -73,6 +73,11 @@ url = "forge:ideaverse-public/v5"
 type = "flake"
 follows = { nixpkgs = "nixpkgs" }
 
+[inputs.ideaverse-librarian]
+url = "forge:ideaverse-librarian/main"
+type = "flake"
+follows = { nixpkgs = "nixpkgs" }
+
 [inputs.import-tree]
 url = "gh:vic/import-tree/main"
 type = "fetch"

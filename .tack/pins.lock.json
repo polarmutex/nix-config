@@ -17,6 +17,7 @@
     "hardware": "github:nixos/nixos-hardware/master",
     "hermes-agent": "github:NousResearch/hermes-agent",
     "ideaverse": "git+ssh://git@git.taile84901.ts.net/polar/ideaverse-public?ref=v5",
+    "ideaverse-librarian": "git+ssh://git@git.taile84901.ts.net/polar/ideaverse-librarian?ref=main",
     "import-tree": "github:vic/import-tree/main",
     "lazydev.nvim": "github:folke/lazydev.nvim",
     "llm-agents": "github:numtide/llm-agents.nix/main",
@@ -285,6 +286,14 @@
     "rev": "c3e97fa22fa54a5316d11f04259448184de8453f",
     "narHash": "sha256-gAi5WcVYXmonEH+yiNj5XPAbsP3gsStxRQgra7sBanQ=",
     "lastModified": 1796182761
+  },
+  "ideaverse-librarian": {
+    "type": "git",
+    "url": "ssh://git@git.taile84901.ts.net/polar/ideaverse-librarian",
+    "ref": "refs/heads/main",
+    "rev": "c6630c8a44dc0918bc79eeb1578fddd518e4895b",
+    "narHash": "sha256-la3OQCaQ68DTL5eOnj9SF923u3AEA6RTcW301sswKGc=",
+    "lastModified": 1797012181
   },
   "import-tree": {
     "type": "github",

@@ -275,8 +275,8 @@ in {
       pkgs.firefox
       nvtopPackages.nvidia
       nodejs
-      # LLM Wiki skills (ideaverse aios/llm-wiki) call plain `python3`.
-      python3
+      # ideaverse librarian (aios/skills/librarian.md).
+      librarian
       uv
       unstable.android-studio
       unstable.vscode
@@ -311,9 +311,8 @@ in {
         file.home = {
           ".gitconfig".source = pkgs.git-polar.gitconfig;
           # Keep syncthing out of the vault's .git directory so it doesn't
-          # race with greyhavens's git-based backup sync. LLM Wiki runtime state
-          # (locks, scratch) and bytecode stay per-host.
-          "repos/personal/ideaverse/.stignore".source = pkgs.writeText "ideaverse-stignore" "/.git\n/.obsidian/workspace*.json\n/.obsidian/plugins/snipd-official/data.json\n(?d).DS_Store\n/aios/llm-wiki/.wanderloots-llm-wiki/runtime\n(?d)__pycache__\n";
+          # race with greyhavens's git-based backup sync. Bytecode stays per-host.
+          "repos/personal/ideaverse/.stignore".source = pkgs.writeText "ideaverse-stignore" "/.git\n/.obsidian/workspace*.json\n/.obsidian/plugins/snipd-official/data.json\n(?d).DS_Store\n(?d)__pycache__\n";
           "obsidian-headless".source = pkgs.writeShellScript "obsidian-headless" (builtins.readFile ../obsidian-headless.sh);
         };
       };

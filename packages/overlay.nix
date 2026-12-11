@@ -57,6 +57,9 @@ lib: config: inputs': self: let
 
     morgen-mcp = inputs'.MorgenMCP.packages.default;
 
+    # ideaverse librarian CLI (private forge repo); its vault skill is aios/skills/librarian.md.
+    librarian = inputs'.ideaverse-librarian.packages.default;
+
   };
 in
   lib.composeManyExtensions [
