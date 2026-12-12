@@ -292,9 +292,9 @@
     "type": "git",
     "url": "ssh://git@git.taile84901.ts.net/polar/ideaverse-librarian",
     "ref": "refs/heads/main",
-    "rev": "8dcfe160f590a6b78d6cf94767d723379c0f0c9d",
-    "narHash": "sha256-3nHEKdC+5pGD76R61Ofjpis7UtoHyOnJXLSMTry2Si0=",
-    "lastModified": 1797043711
+    "rev": "589ff5f5340ef8a3dff8d6be5d0e093c11de5fe8",
+    "narHash": "sha256-HbCmZSH9yPsK1TRFhfrahCQ7d17DTmCvqcthGIuqtD0=",
+    "lastModified": 1797044428
   },
   "import-tree": {
     "type": "github",
