@@ -598,6 +598,30 @@ in {
     # ProtectSystem=strict leaves /home read-only to the unit otherwise.
     systemd.services.hermes-agent.serviceConfig.ReadWritePaths = ["/home/polar/repos/personal/ideaverse/aios"];
 
+    # Hermes' qmd keyword index of the vault (`qmd search -c ideaverse`, used by
+    # the librarian), kept in its HOME (~/.cache/qmd, ~/.config/qmd). Adds the
+    # collection if it's missing, then re-indexes before the librarian's hourly
+    # run. No `qmd embed`: BM25 only, so no model download.
+    systemd.services.qmd-ideaverse-update = {
+      description = "Refresh Hermes' qmd index of the ideaverse vault";
+      path = [pkgs.qmd];
+      environment.HOME = config.services.hermes-agent.stateDir;
+      serviceConfig = {
+        Type = "oneshot";
+        User = "hermes";
+        WorkingDirectory = config.services.hermes-agent.stateDir;
+      };
+      script = ''
+        qmd collection show ideaverse >/dev/null 2>&1 ||
+          qmd collection add /home/polar/repos/personal/ideaverse --name ideaverse
+        qmd update
+      '';
+    };
+    systemd.timers.qmd-ideaverse-update = {
+      wantedBy = ["timers.target"];
+      timerConfig.OnCalendar = "*:55";
+    };
+
     # GitHub runs the weekly update.yml cron (Thu ~8 PM ET) hours late, sometimes
     # past morning. If no run has started since Thursday 8 PM by Friday 7 AM,
     # dispatch one; workflow_dispatch starts immediately.

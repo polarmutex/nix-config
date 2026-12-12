@@ -309,6 +309,22 @@ in {
 
         pi.settings.skills = ["/home/polar/repos/personal/ideaverse/aios/skills"];
 
+        # Hourly qmd re-index (BM25 only, no embed) for the librarian's
+        # `qmd search -c ideaverse`; the collection was added once by hand.
+        systemd.services.qmd-update = {
+          description = "Refresh polar's qmd index";
+          serviceConfig = {
+            Type = "oneshot";
+            ExecStart = "${pkgs.qmd}/bin/qmd update";
+            WorkingDirectory = "%h";
+          };
+        };
+        systemd.timers.qmd-update = {
+          description = "Hourly qmd re-index";
+          wantedBy = ["timers.target"];
+          timerConfig.OnCalendar = "*:55";
+        };
+
         file.home = {
           ".gitconfig".source = pkgs.git-polar.gitconfig;
           # Keep syncthing out of the vault's .git directory so it doesn't
