@@ -524,7 +524,7 @@ in {
         llm = "openai/gpt-5.4-mini";
         # The transport set explicitly keeps Honcho from stripping the
         # provider/ prefix Bifrost routes by.
-        model = prefix: {
+        model = llm: prefix: {
           "${prefix}__TRANSPORT" = "openai";
           "${prefix}__MODEL" = llm;
         };
@@ -535,16 +535,26 @@ in {
           EMBEDDING_MODEL_CONFIG__TRANSPORT = "openai";
           EMBEDDING_MODEL_CONFIG__MODEL = "openai/text-embedding-3-small";
           EMBEDDING_MODEL_CONFIG__OVERRIDES__BASE_URL = bifrost;
+          # Dreams (the only source of deductive/inductive conclusions) more
+          # often and with more to go on: the defaults (50 new conclusions per
+          # peer pair, 8h apart) left most scopes and days without one, and
+          # the brief hands each dream the conclusions added since the last.
+          DREAM_DOCUMENT_THRESHOLD = "20";
+          DREAM_MIN_HOURS_BETWEEN_DREAMS = "4";
+          DREAM_BRIEF_ENABLED = "true";
         }
-        // lib.mergeAttrsList (map model (
+        // lib.mergeAttrsList (map (model llm) (
           [
             "DERIVER_MODEL_CONFIG"
             "SUMMARY_MODEL_CONFIG"
-            "DREAM_DEDUCTION_MODEL_CONFIG"
-            "DREAM_INDUCTION_MODEL_CONFIG"
           ]
           ++ map (level: "DIALECTIC_LEVELS__${level}__MODEL_CONFIG") ["minimal" "low" "medium" "high" "max"]
-        ));
+        ))
+        # The mini stopped after one small write per dream.
+        // lib.mergeAttrsList (map (model "openai/gpt-5.4") [
+          "DREAM_DEDUCTION_MODEL_CONFIG"
+          "DREAM_INDUCTION_MODEL_CONFIG"
+        ]);
     };
     services.honcho.uiHonchoUrl = "https://memory.taile84901.ts.net";
     # The API at /, the OpenConcho web UI at /ui.
