@@ -60,6 +60,9 @@ lib: config: inputs': self: let
     # ideaverse librarian CLI (private forge repo); its vault skill is aios/skills/librarian.md.
     librarian = inputs'.ideaverse-librarian.packages.default;
 
+    # Local markdown search (BM25/vector/rerank); index and models in ~/.cache/qmd.
+    qmd = inputs'.qmd.packages.default;
+
   };
 in
   lib.composeManyExtensions [

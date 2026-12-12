@@ -50,6 +50,7 @@
     "overseer.nvim": "github:stevearc/overseer.nvim",
     "paperclip": "github:paperclipai/paperclip/master",
     "plenary.nvim": "github:nvim-lua/plenary.nvim/master",
+    "qmd": "github:tobi/qmd",
     "rex": "https://pkgs.superlogical.com/rex/nix/preview/1.0.2-preview.3.tar.gz",
     "rustaceanvim": "github:mrcjkb/rustaceanvim",
     "snacks.nvim": "github:folke/snacks.nvim",
@@ -725,6 +726,17 @@
     "rev": "ddc400a6883b042646d0940e65971bb7f7e96107",
     "narHash": "sha256-vcCAvhtA7hG+/gOge29hYHy7I/dLkIsr5nLx4sFEQic=",
     "lastModified": 1791657700
+  },
+  "qmd": {
+    "type": "github",
+    "owner": "tobi",
+    "repo": "qmd",
+    "rev": "aa247d0ee2e5dc3b83e1270714c0f06ca94e2514",
+    "narHash": "sha256-EMBy/6UJQhp0C/kTwnxc0eXnb4iDH6TEK/FaZH4fhRU=",
+    "lastModified": 1794973026,
+    "public": true,
+    "tag": "v2.9.0",
+    "version": "2.9.0"
   },
   "rex": {
     "type": "tarball",

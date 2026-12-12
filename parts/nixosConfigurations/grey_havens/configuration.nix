@@ -235,8 +235,8 @@ in {
 
         # ideaverse librarian CLI, driven by aios/skills/librarian.md. The
         # package also ships the librarian profile's Hermes skill, a pointer
-        # to that vault skill.
-        extraPackages = [pkgs.librarian];
+        # to that vault skill. qmd is the vault search the librarian shells out to.
+        extraPackages = [pkgs.librarian pkgs.qmd];
         hermesHomeFiles."profiles/librarian/skills/knowledge-management/librarian-workflow/SKILL.md" = "${pkgs.librarian}/share/hermes/librarian-workflow/SKILL.md";
         # Gate for the hourly librarian cron job (created once with
         # `hermes -p librarian cron create`, see ideaverse-librarian's

@@ -136,6 +136,12 @@ type = "fetch"
 url = "gh:paperclipai/paperclip/master"
 type = "fetch"
 
+[inputs.qmd]
+url = "gh:tobi/qmd"
+tag = "v{version}"
+type = "flake"
+follows = { nixpkgs = "nixpkgs" }
+
 [inputs.rex]
 url = "https://pkgs.superlogical.com/rex/nix/preview/1.0.2-preview.3.tar.gz"
 type = "fetch"

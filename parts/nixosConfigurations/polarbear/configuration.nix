@@ -275,8 +275,9 @@ in {
       pkgs.firefox
       nvtopPackages.nvidia
       nodejs
-      # ideaverse librarian (aios/skills/librarian.md).
+      # ideaverse librarian (aios/skills/librarian.md) and the qmd search it shells out to.
       librarian
+      qmd
       uv
       unstable.android-studio
       unstable.vscode
