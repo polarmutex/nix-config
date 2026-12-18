@@ -5,7 +5,7 @@
 }:
 python3Packages.buildPythonApplication rec {
   pname = "claude-usage-monitor";
-  version = "4.0.0";
+  version = "4.0.2";
 
   format = "pyproject";
 
@@ -13,7 +13,7 @@ python3Packages.buildPythonApplication rec {
     owner = "Maciek-roboblog";
     repo = "Claude-Code-Usage-Monitor";
     rev = "v${version}";
-    hash = "sha256-f/g8OygQYYfZqboTNePwCW3OxcH/wlvsHvL8Cv+iyCU=";
+    hash = "sha256-lRd760fHWFwyV3bugE60ead1VR5uI6tkwW8Sb4iJeLw=";
   };
 
   nativeBuildInputs = with python3Packages; [

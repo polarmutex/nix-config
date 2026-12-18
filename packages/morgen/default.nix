@@ -9,12 +9,12 @@
   makeDesktopItem,
   copyDesktopItems,
 }: let
-  version = "4.6.0";
+  version = "4.6.1";
 
   morgenDeb = fetchurl {
     name = "morgen-${version}.deb";
     url = "https://dl.todesktop.com/210203cqcj00tw1/versions/${version}/linux/deb";
-    hash = "sha256-AhqlHpvG69bvF1BRiTEWxlkt8AyLSIAAzygZC2y05mI=";
+    hash = "sha256-MoVblXhu9j2AKS+W3UYXggefwwctUUZ1egXOY/YhSE0=";
   };
 
   morgenScript = writeShellScript "morgen" ''
