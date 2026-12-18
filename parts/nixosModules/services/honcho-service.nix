@@ -16,7 +16,7 @@
       owner = "plastic-labs";
       repo = "honcho";
       tag = "v${version}";
-      hash = "sha256-rvJBLfZbzMQGjn/iqfT92O6+wuKMgvEq2dad5kqU+lg=";
+      hash = "sha256-WO9eCUTVzS3DDS2gS0z52+wnwWg1tzxkC6RqVjp3+OA=";
     };
 
     python = pkgs.unstable.python313.withPackages (ps: let

@@ -76,6 +76,18 @@ jobs:
         nix eval --json -f . packages.x86_64-linux --apply 'builtins.mapAttrs (_: p: p.drvPath)' > /dev/null
         nix eval --raw -f . devShells.x86_64-linux.default.drvPath
 
+    # Eval never fetches, so a stale fixed-output hash (a re-generated GitHub
+    # tarball, drifted npm/pnpm deps) only surfaced at deploy. Fetch every
+    # fixed-output derivation in the hosts' closures that no cache has.
+    - name: Fetch uncached sources
+      run: |
+        mapfile -t drvs < <(nix eval --json -f . nixosConfigurations --apply 'builtins.mapAttrs (_: c: c.config.system.build.toplevel.drvPath)' | jq -r '.[]')
+        mapfile -t tobuild < <(nix build --dry-run "${drvs[@]/%/^*}" 2>&1 | awk '/will be built:/{f=1;next} /will be fetched/{f=0} f && $1 ~ /\.drv$/{print $1}')
+        mapfile -t fods < <(printf '%s\n' "${tobuild[@]}" | xargs -r nix derivation show 2>/dev/null \
+          | jq -r '(.derivations // .) | to_entries[] | select(any(.value.outputs[]; .hash != null or .method != null)) | .key | if startswith("/") then . else "/nix/store/" + . end')
+        echo "Fetching ${#fods[@]} uncached fixed-output derivations"
+        if [ "${#fods[@]}" -gt 0 ]; then nix build --no-link --keep-going -L "${fods[@]/%/^*}"; fi
+
   checks:
     name: Checks
     if: github.actor != 'dependabot[bot]'
