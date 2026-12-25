@@ -10,7 +10,7 @@
 }:
 stdenv.mkDerivation rec {
   pname = "context7-mcp";
-  version = "ctx7@0.13.5";
+  version = "ctx7@0.13.8";
 
   src = fetchFromGitHub {
     owner = "upstash";
