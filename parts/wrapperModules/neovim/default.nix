@@ -22,7 +22,12 @@
       package = let
         pkgsWithNeovim = pkgs.extend (import sources.neovim-nightly);
       in
-        pkgsWithNeovim.neovim;
+        # nixpkgs backports neovim/neovim@ec234193 (CVE-2026-152809), which
+        # nightly already contains, so the patch fails as already applied.
+        # Drop once the nightly overlay filters it too.
+        pkgsWithNeovim.neovim.overrideAttrs (oa: {
+          patches = builtins.filter (p: !lib.hasInfix "ec234193ef0bec3f17ee133a8bf8f32eaa5ff39b" (toString p)) (oa.patches or []);
+        });
 
       # Lua packages
       settings.nvim_lua_env = lp: [lp.jsregexp];
