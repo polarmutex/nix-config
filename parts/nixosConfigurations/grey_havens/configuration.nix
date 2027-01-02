@@ -136,8 +136,11 @@ in {
         unstable.dix
 
         # Wakes polarbear from suspend over Wi-Fi (Wake-on-WLAN, see its config).
-        # Broadcast on the LAN: a suspended polarbear is off the tailnet.
+        # Sent on the LAN: a suspended polarbear is off the tailnet. APs often
+        # don't deliver broadcasts to a sleeping Wi-Fi client, so also unicast
+        # to its reserved IP (UniFi fixed IP; ARP pinned below).
         (writeShellScriptBin "wake-polarbear" ''
+          ${lib.getExe wakeonlan} -i 10.10.10.236 e8:62:be:ee:3e:aa
           ${lib.getExe wakeonlan} -i 10.10.10.255 e8:62:be:ee:3e:aa
         '')
         # polarbear only lets this key run `systemctl suspend`. User and key are
@@ -403,6 +406,19 @@ in {
     # Headless Obsidian is started on demand (~/obsidian-headless start): running it
     # alongside the desktop Obsidian on polarbear causes Syncthing conflicts.
     systemd.services.obsidian-xvfb.wantedBy = lib.mkForce [];
+
+    # wake-polarbear unicasts to polarbear, but a suspended polarbear can't
+    # answer ARP, so pin its neighbor entry.
+    systemd.services.polarbear-static-arp = {
+      wantedBy = ["multi-user.target"];
+      wants = ["network-online.target"];
+      after = ["network-online.target"];
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+        ExecStart = "${lib.getExe' pkgs.iproute2 "ip"} neigh replace 10.10.10.236 lladdr e8:62:be:ee:3e:aa dev enp2s0 nud permanent";
+      };
+    };
 
     # Forgejo is tailnet-only, published as the Tailscale Service svc:git
     # (https://git.taile84901.ts.net). Tailscale terminates HTTPS with the
